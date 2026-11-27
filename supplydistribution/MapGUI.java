@@ -83,8 +83,7 @@ public class MapGUI extends JPanel {
                 if (!loadMapFromChooser()) this.onClose.run();
             });
         } else {
-            Point slot = RoomView.gridSlot(0);
-            rooms.add(new RoomView("Storage", 100, 500, 0, slot.x, slot.y));
+            // Start with a blank map — no default room.
         }
         refreshAll();
     }
@@ -98,7 +97,7 @@ public class MapGUI extends JPanel {
         addRoomButton = new JButton("Add Room");
         editRoomButton = new JButton("Edit Room");
         removeRoomButton = new JButton("Remove Room");
-        JButton exportButton = new JButton("Export Map");
+        JButton exportButton = new JButton("Save Map");
         JButton openButton = new JButton("Open Different Map");
         JButton closeButton = new JButton("Close Map");
         bar.add(addRoomButton);
@@ -458,9 +457,9 @@ public class MapGUI extends JPanel {
             return false;
         }
         JFileChooser chooser = new JFileChooser(directory);
-        chooser.setDialogTitle("Export Map");
+        chooser.setDialogTitle("Save Map");
         chooser.setFileFilter(new FileNameExtensionFilter("Map files (*.txt)", "txt"));
-        chooser.setSelectedFile(new File(directory, "building-map.txt"));
+        chooser.setSelectedFile(new File(directory, "my-map.txt"));
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return false;
 
         File chosen = chooser.getSelectedFile().getAbsoluteFile();
@@ -469,7 +468,7 @@ public class MapGUI extends JPanel {
         }
         Path file = chosen.toPath();
         if (Files.exists(file) && JOptionPane.showConfirmDialog(this, "Overwrite existing file?",
-                "Confirm Export", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return false;
+                "Confirm Save", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return false;
         try {
             MapFileIO.save(file, rooms);
         } catch (IOException ex) {
@@ -478,7 +477,7 @@ public class MapGUI extends JPanel {
         }
         dirty = false;
         refreshAll();
-        JOptionPane.showMessageDialog(this, "Map exported successfully.");
+        JOptionPane.showMessageDialog(this, "Map saved successfully.");
         return true;
     }
 
@@ -519,13 +518,13 @@ public class MapGUI extends JPanel {
      */
     private boolean resolveUnsavedChanges() {
         if (!dirty) return true;
-        Object[] options = {"Export Map", "Don't Save", "Cancel"};
+        Object[] options = {"Save Map", "Don't Save", "Cancel"};
         int choice = JOptionPane.showOptionDialog(this,
                 "This map has unsaved changes.\n\"Don't Save\" keeps a copy in "
                         + MapFileIO.FOLDER + "/" + MapFileIO.AUTOSAVE_FILE + ".",
                 "Unsaved Changes", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE,
                 null, options, options[0]);
-        if (choice == 0) return exportMap();
+        if (choice == 0) return exportMap(); // "Save Map"
         if (choice == 1) return autosave();
         return false;
     }

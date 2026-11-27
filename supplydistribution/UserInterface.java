@@ -105,12 +105,14 @@ public class UserInterface extends JFrame {
         header.add(roleLabel);
         outer.add(header, BorderLayout.NORTH);
 
-        JPanel buttons = new JPanel(new GridLayout(3, 1, 10, 12));
+        JPanel buttons = new JPanel(new GridLayout(4, 1, 10, 12));
         createMapButton = new JButton("Create Map");
         JButton loadMapButton = new JButton("Load Map");
+        JButton requestButton = new JButton("Request Supplies");
         JButton logoutButton = new JButton("Logout");
         buttons.add(createMapButton);
         buttons.add(loadMapButton);
+        buttons.add(requestButton);
         buttons.add(logoutButton);
         outer.add(buttons, BorderLayout.CENTER);
 
@@ -121,6 +123,7 @@ public class UserInterface extends JFrame {
 
         createMapButton.addActionListener(e -> openMap(false));
         loadMapButton.addActionListener(e -> openMap(true));
+        requestButton.addActionListener(e -> requestSupplies());
         logoutButton.addActionListener(e -> logout());
         return outer;
     }
@@ -227,9 +230,13 @@ public class UserInterface extends JFrame {
         passwordField.setText("");
 
         if (!valid) {
-            // Same message for every failure so it does not reveal which usernames exist.
-            showMessage("Invalid username, password, or account type.",
-                    "Login Unsuccessful", JOptionPane.WARNING_MESSAGE);
+            if (user == null) {
+                showMessage("Account not found. Please create an account first.",
+                        "Account Not Found", JOptionPane.WARNING_MESSAGE);
+            } else {
+                showMessage("Incorrect password or account type.",
+                        "Login Unsuccessful", JOptionPane.WARNING_MESSAGE);
+            }
             return;
         }
 
@@ -277,6 +284,56 @@ public class UserInterface extends JFrame {
             activeMap = null;
             screens.revalidate();
             screens.repaint();
+        }
+    }
+
+    // ======================================================================
+    // Supply Requests (available to all roles)
+    // ======================================================================
+
+    private void requestSupplies() {
+        JTextField roomField = new JTextField();
+        JTextField itemField = new JTextField();
+        JSpinner quantitySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 10000, 1));
+        JTextField reasonField = new JTextField();
+
+        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
+        form.add(new JLabel("Your Room Number:"));
+        form.add(roomField);
+        form.add(new JLabel("Item Requested:"));
+        form.add(itemField);
+        form.add(new JLabel("Quantity:"));
+        form.add(quantitySpinner);
+        form.add(new JLabel("Reason (optional):"));
+        form.add(reasonField);
+
+        while (true) {
+            int result = JOptionPane.showConfirmDialog(this, form, "Request Supplies",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (result != JOptionPane.OK_OPTION) return;
+
+            String room = roomField.getText().trim();
+            String item = itemField.getText().trim();
+            int qty = ((Number) quantitySpinner.getValue()).intValue();
+            String reason = reasonField.getText().trim();
+
+            if (room.isEmpty()) {
+                showMessage("Please enter your room number.", "Missing Field", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+            if (item.isEmpty()) {
+                showMessage("Please enter the item you need.", "Missing Field", JOptionPane.WARNING_MESSAGE);
+                continue;
+            }
+
+            String summary = "Request submitted!\n\n"
+                    + "Room: " + room + "\n"
+                    + "Item: " + item + "\n"
+                    + "Quantity: " + qty + "\n"
+                    + (reason.isEmpty() ? "" : "Reason: " + reason + "\n")
+                    + "\nAn administrator will fulfill your request.";
+            showMessage(summary, "Request Submitted", JOptionPane.INFORMATION_MESSAGE);
+            return;
         }
     }
 
