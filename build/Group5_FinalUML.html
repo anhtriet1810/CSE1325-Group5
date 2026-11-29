@@ -1,0 +1,379 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Group5_FinalUML</title>
+<style>
+  @page { size: 2988px 1524px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; }
+  .box { fill: #fffdf4; stroke: #222; stroke-width: 1.2; }
+  .sep { stroke: #222; stroke-width: 1; }
+  .name { font: bold 13px Helvetica, Arial, sans-serif; text-anchor: middle; }
+  .stereo { font: italic 11px Helvetica, Arial, sans-serif; text-anchor: middle; fill: #333; }
+  .mem { font: 11px Menlo, Consolas, "DejaVu Sans Mono", monospace; fill: #111; }
+  .static { text-decoration: underline; }
+  .edge { stroke: #222; stroke-width: 1.2; fill: none; }
+  .dashed { stroke-dasharray: 6 4; }
+  .elabel { font: italic 11px Helvetica, Arial, sans-serif; fill: #154; text-anchor: middle;
+            paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .mult { font: bold 11px Helvetica, Arial, sans-serif; fill: #600;
+          paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .title { font: bold 22px Helvetica, Arial, sans-serif; }
+  .subtitle { font: 13px Helvetica, Arial, sans-serif; fill: #444; }
+  .legend { font: 12px Helvetica, Arial, sans-serif; }
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="2988" height="1524" viewBox="0 0 2988 1524">
+<defs>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.3"/></marker>
+  <marker id="odiamond" viewBox="0 0 20 12" refX="19" refY="6" markerWidth="20" markerHeight="12" orient="auto-start-reverse">
+    <path d="M19,6 L10,1 L1,6 L10,11 Z" fill="#fff" stroke="#222" stroke-width="1.2"/></marker>
+  <marker id="fdiamond" viewBox="0 0 20 12" refX="19" refY="6" markerWidth="20" markerHeight="12" orient="auto-start-reverse">
+    <path d="M19,6 L10,1 L1,6 L10,11 Z" fill="#222" stroke="#222" stroke-width="1.2"/></marker>
+  <marker id="nest" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+    <circle cx="7" cy="7" r="6" fill="#fff" stroke="#222" stroke-width="1.2"/>
+    <path d="M7,2 V12 M2,7 H12" stroke="#222" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="30" y="48" class="title">Group 5 — Final UML Class Diagram — Room Supply Distribution System</text>
+<text x="30" y="70" class="subtitle">CSE 1325 Section 003 · package supplydistribution (+ Main) · + public  - private  ~ package  # protected  · underlined = static</text>
+<line x1="155.3" y1="164.0" x2="186.2" y2="210.0" class="edge dashed" marker-end="url(#open)"/>
+<text x="170.8" y="183.0" class="elabel">launches</text>
+<line x1="266.6" y1="564.0" x2="256.6" y2="610.0" class="edge" marker-start="url(#odiamond)" marker-end="url(#open)"/>
+<text x="261.6" y="583.0" class="elabel">accounts</text>
+<text x="263.8" y="598.5" class="mult">0..*</text>
+<line x1="580.6" y1="369.7" x2="670.6" y2="364.0" class="edge" marker-end="url(#open)"/>
+<text x="625.6" y="362.8" class="elabel">activeMap</text>
+<text x="665.8" y="358.7" class="mult">0..1</text>
+<line x1="163.9" y1="768.0" x2="120.0" y2="814.0" class="edge" marker-end="url(#open)"/>
+<text x="142.0" y="787.0" class="elabel">role</text>
+<text x="131.3" y="802.5" class="mult">1</text>
+<line x1="670.6" y1="490.5" x2="410.9" y2="610.0" class="edge dashed" marker-end="url(#open)"/>
+<text x="540.8" y="546.2" class="elabel">logged-in user</text>
+<line x1="1307.0" y1="307.6" x2="1397.0" y2="297.3" class="edge" marker-end="url(#open)"/>
+<text x="1352.0" y="298.5" class="elabel">manager</text>
+<text x="1392.2" y="292.6" class="mult">1</text>
+<line x1="1307.0" y1="453.4" x2="1397.0" y2="484.4" class="edge dashed" marker-end="url(#open)"/>
+<text x="1352.0" y="464.9" class="elabel">save / load</text>
+<line x1="850.7" y1="598.0" x2="825.6" y2="644.0" class="edge" marker-start="url(#nest)"/>
+<line x1="965.3" y1="598.0" x2="946.0" y2="806.0" class="edge" marker-start="url(#nest)"/>
+<line x1="895.4" y1="598.0" x2="774.7" y2="926.0" class="edge" marker-start="url(#nest)"/>
+<line x1="2172.0" y1="225.5" x2="2328.0" y2="214.4" class="edge" marker-end="url(#open)"/>
+<text x="2250.0" y="215.9" class="elabel">map</text>
+<text x="2315.3" y="209.7" class="mult">1</text>
+<line x1="1675.1" y1="462.0" x2="1699.2" y2="416.0" class="edge dashed" marker-end="url(#open)"/>
+<text x="1687.2" y="435.0" class="elabel">loads via</text>
+<line x1="2522.6" y1="318.0" x2="2541.9" y2="364.0" class="edge" marker-start="url(#fdiamond)" marker-end="url(#open)"/>
+<text x="2532.2" y="337.0" class="elabel">rooms</text>
+<text x="2545.6" y="352.5" class="mult">0..16</text>
+<line x1="2361.1" y1="318.0" x2="1972.8" y2="708.0" class="edge" marker-start="url(#fdiamond)" marker-end="url(#open)"/>
+<text x="2167.0" y="509.0" class="elabel">requests</text>
+<text x="2025.4" y="655.2" class="mult">0..*</text>
+<line x1="1595.1" y1="1020.0" x2="1529.5" y2="1066.0" class="edge" marker-start="url(#nest)"/>
+<line x1="2542.8" y1="844.0" x2="2523.7" y2="890.0" class="edge" marker-start="url(#fdiamond)" marker-end="url(#open)"/>
+<text x="2533.2" y="863.0" class="elabel">inventory</text>
+<text x="2532.0" y="878.5" class="mult">1</text>
+<line x1="2498.4" y1="1062.0" x2="2504.1" y2="1108.0" class="edge" marker-start="url(#odiamond)" marker-end="url(#open)"/>
+<text x="2501.3" y="1081.0" class="elabel">items</text>
+<text x="2509.4" y="1096.5" class="mult">0..*</text>
+<g class="cls"><rect x="30" y="90" width="200.79999999999998" height="74" class="box"/>
+<text x="130.39999999999998" y="107" class="name">Main</text>
+<line x1="30" y1="110" x2="230.79999999999998" y2="110" class="sep"/>
+<line x1="30" y1="130" x2="230.79999999999998" y2="130" class="sep"/>
+<text x="36" y="144.0" class="mem static">+ main(args: String[]): void</text>
+<text x="36" y="158.0" class="mem static">- runModelDemo(): void</text>
+</g>
+<g class="cls"><rect x="30" y="210" width="550.6" height="354" class="box"/>
+<text x="305.3" y="227" class="stereo">«extends JFrame»</text>
+<text x="305.3" y="241" class="name">UserInterface</text>
+<line x1="30" y1="244" x2="580.6" y2="244" class="sep"/>
+<text x="36" y="258.0" class="mem static">- MIN_PASSWORD_LENGTH: int = 4</text>
+<text x="36" y="272.0" class="mem">- cards: CardLayout</text>
+<text x="36" y="286.0" class="mem">- screens: JPanel</text>
+<text x="36" y="300.0" class="mem">- accounts: java.util.Map&lt;String, User&gt;</text>
+<text x="36" y="314.0" class="mem">- currentUser: User</text>
+<text x="36" y="328.0" class="mem">- activeMap: JPanel</text>
+<text x="36" y="342.0" class="mem">- accountType: JComboBox&lt;AccessLevel&gt;</text>
+<text x="36" y="356.0" class="mem">- usernameField: JTextField</text>
+<text x="36" y="370.0" class="mem">- passwordField: JPasswordField</text>
+<text x="36" y="384.0" class="mem">- createMapButton: JButton</text>
+<line x1="30" y1="390" x2="580.6" y2="390" class="sep"/>
+<text x="36" y="404.0" class="mem">+ UserInterface()</text>
+<text x="36" y="418.0" class="mem">- buildLoginScreen(): JPanel</text>
+<text x="36" y="432.0" class="mem">- buildMainMenu(): JPanel</text>
+<text x="36" y="446.0" class="mem">- showScreen(card: String, size: Dimension): void</text>
+<text x="36" y="460.0" class="mem">- canCreateMap(role: AccessLevel): boolean</text>
+<text x="36" y="474.0" class="mem">- createAccount(): void</text>
+<text x="36" y="488.0" class="mem">- validateNewAccount(username: String, password: char[], confirm: char[]): String</text>
+<text x="36" y="502.0" class="mem">- login(): void</text>
+<text x="36" y="516.0" class="mem">- logout(): void</text>
+<text x="36" y="530.0" class="mem">- openMap(loadExisting: boolean): void</text>
+<text x="36" y="544.0" class="mem">- closeMap(): void</text>
+<text x="36" y="558.0" class="mem static">+ UserInterfaceAppears(): void</text>
+</g>
+<g class="cls"><rect x="30" y="610" width="418.59999999999997" height="158" class="box"/>
+<text x="239.29999999999998" y="627" class="stereo">«final»</text>
+<text x="239.29999999999998" y="641" class="name">User</text>
+<line x1="30" y1="644" x2="448.59999999999997" y2="644" class="sep"/>
+<text x="36" y="658.0" class="mem">- username: String {final}</text>
+<text x="36" y="672.0" class="mem">- role: AccessLevel {final}</text>
+<text x="36" y="686.0" class="mem">- password: char[] {final}</text>
+<line x1="30" y1="692" x2="448.59999999999997" y2="692" class="sep"/>
+<text x="36" y="706.0" class="mem">+ User(username: String, role: AccessLevel, password: char[])</text>
+<text x="36" y="720.0" class="mem">+ getUsername(): String</text>
+<text x="36" y="734.0" class="mem">+ getRole(): AccessLevel</text>
+<text x="36" y="748.0" class="mem">+ getAccessLevel(): AccessLevel</text>
+<text x="36" y="762.0" class="mem">+ passwordMatches(attempt: char[]): boolean</text>
+</g>
+<g class="cls"><rect x="30" y="814" width="101.8" height="82" class="box"/>
+<text x="80.9" y="831" class="stereo">«enumeration»</text>
+<text x="80.9" y="845" class="name">AccessLevel</text>
+<line x1="30" y1="848" x2="131.8" y2="848" class="sep"/>
+<text x="36" y="862.0" class="mem">STUDENT</text>
+<text x="36" y="876.0" class="mem">FACULTY</text>
+<text x="36" y="890.0" class="mem">ADMIN</text>
+</g>
+<g class="cls"><rect x="670.6" y="90" width="636.4" height="508" class="box"/>
+<text x="988.8" y="107" class="stereo">«extends JPanel»</text>
+<text x="988.8" y="121" class="name">MapGUI</text>
+<line x1="670.6" y1="124" x2="1307.0" y2="124" class="sep"/>
+<text x="676.6" y="138.0" class="mem">- role: AccessLevel {final}</text>
+<text x="676.6" y="152.0" class="mem">- username: String {final}</text>
+<text x="676.6" y="166.0" class="mem">- canEdit: boolean {final}</text>
+<text x="676.6" y="180.0" class="mem">- onClose: Runnable {final}</text>
+<text x="676.6" y="194.0" class="mem">- manager: RoomManager</text>
+<text x="676.6" y="208.0" class="mem">- selected: Room</text>
+<text x="676.6" y="222.0" class="mem">- dirty: boolean</text>
+<text x="676.6" y="236.0" class="mem">- canvas: MapCanvas {final}</text>
+<text x="676.6" y="250.0" class="mem">- itemListModel: DefaultListModel&lt;Item&gt;</text>
+<text x="676.6" y="264.0" class="mem">- itemList: JList&lt;Item&gt;</text>
+<line x1="670.6" y1="270" x2="1307.0" y2="270" class="sep"/>
+<text x="676.6" y="284.0" class="mem">+ MapGUI(user: User, loadExisting: boolean, onClose: Runnable)</text>
+<text x="676.6" y="298.0" class="mem">- buildToolbar(): JPanel</text>
+<text x="676.6" y="312.0" class="mem">- buildSidePanel(): JPanel</text>
+<text x="676.6" y="326.0" class="mem">- refreshAll(): void</text>
+<text x="676.6" y="340.0" class="mem">- updateButtons(): void</text>
+<text x="676.6" y="354.0" class="mem">- addRoom(): void</text>
+<text x="676.6" y="368.0" class="mem">- editRoom(): void</text>
+<text x="676.6" y="382.0" class="mem">- removeRoom(): void</text>
+<text x="676.6" y="396.0" class="mem">- promptRoom(title: String, confirmLabel: String, existing: Room, action: RoomAction): boolean</text>
+<text x="676.6" y="410.0" class="mem">- newItem(): void</text>
+<text x="676.6" y="424.0" class="mem">- editItem(): void</text>
+<text x="676.6" y="438.0" class="mem">- deleteItem(): void</text>
+<text x="676.6" y="452.0" class="mem">- moveItem(): void</text>
+<text x="676.6" y="466.0" class="mem">- promptItem(title: String, confirmLabel: String, existing: Item, action: ItemAction): boolean</text>
+<text x="676.6" y="480.0" class="mem">- requestSupplies(): void</text>
+<text x="676.6" y="494.0" class="mem">- viewRequests(): void</text>
+<text x="676.6" y="508.0" class="mem">- fulfillRequest(parent: Component, request: SupplyRequest): void</text>
+<text x="676.6" y="522.0" class="mem">- exportMap(): boolean</text>
+<text x="676.6" y="536.0" class="mem">- loadMapFromChooser(): boolean</text>
+<text x="676.6" y="550.0" class="mem">- resolveUnsavedChanges(): boolean</text>
+<text x="676.6" y="564.0" class="mem">- autosave(): boolean</text>
+<text x="676.6" y="578.0" class="mem">- error(message: String): void</text>
+<text x="676.6" y="592.0" class="mem static">- spinnerValue(spinner: JSpinner): int</text>
+</g>
+<g class="cls"><rect x="670.6" y="644" width="247.0" height="116" class="box"/>
+<text x="794.1" y="661" class="stereo">«inner class, extends JPanel»</text>
+<text x="794.1" y="675" class="name">MapGUI.MapCanvas</text>
+<line x1="670.6" y1="678" x2="917.6" y2="678" class="sep"/>
+<text x="676.6" y="692.0" class="mem">- dragging: Room</text>
+<text x="676.6" y="706.0" class="mem">- offsetX: int</text>
+<text x="676.6" y="720.0" class="mem">- offsetY: int</text>
+<line x1="670.6" y1="726" x2="917.6" y2="726" class="sep"/>
+<text x="676.6" y="740.0" class="mem">~ MapCanvas()</text>
+<text x="676.6" y="754.0" class="mem"># paintComponent(g: Graphics): void</text>
+</g>
+<g class="cls"><rect x="670.6" y="806" width="544.0" height="74" class="box"/>
+<text x="942.6" y="823" class="stereo">«interface»</text>
+<text x="942.6" y="837" class="name" font-style="italic">MapGUI.RoomAction</text>
+<line x1="670.6" y1="840" x2="1214.6" y2="840" class="sep"/>
+<line x1="670.6" y1="860" x2="1214.6" y2="860" class="sep"/>
+<text x="676.6" y="874.0" class="mem">+ apply(name: String, number: int, itemCapacity: int, personCapacity: int): void</text>
+</g>
+<g class="cls"><rect x="670.6" y="926" width="181.0" height="74" class="box"/>
+<text x="761.1" y="943" class="stereo">«interface»</text>
+<text x="761.1" y="957" class="name" font-style="italic">MapGUI.ItemAction</text>
+<line x1="670.6" y1="960" x2="851.6" y2="960" class="sep"/>
+<line x1="670.6" y1="980" x2="851.6" y2="980" class="sep"/>
+<text x="676.6" y="994.0" class="mem">+ apply(item: Item): void</text>
+</g>
+<g class="cls"><rect x="1397.0" y="90" width="775.0" height="326" class="box"/>
+<text x="1784.5" y="107" class="name">RoomManager</text>
+<line x1="1397.0" y1="110" x2="2172.0" y2="110" class="sep"/>
+<text x="1403.0" y="124.0" class="mem">- map: Map {final}</text>
+<line x1="1397.0" y1="130" x2="2172.0" y2="130" class="sep"/>
+<text x="1403.0" y="144.0" class="mem">+ RoomManager(map: Map)</text>
+<text x="1403.0" y="158.0" class="mem">+ getMap(): Map</text>
+<text x="1403.0" y="172.0" class="mem">+ getRooms(): List&lt;Room&gt;</text>
+<text x="1403.0" y="186.0" class="mem">+ checkCanAddRoom(): void</text>
+<text x="1403.0" y="200.0" class="mem">+ addRoom(name: String, number: int, itemCapacity: int, personCapacity: int): Room</text>
+<text x="1403.0" y="214.0" class="mem">+ placeRoom(room: Room): void</text>
+<text x="1403.0" y="228.0" class="mem">+ editRoom(room: Room, name: String, number: int, itemCapacity: int, personCapacity: int): void</text>
+<text x="1403.0" y="242.0" class="mem">+ removeRoom(room: Room): void</text>
+<text x="1403.0" y="256.0" class="mem">+ nextRoomNumber(): int</text>
+<text x="1403.0" y="270.0" class="mem">+ moveItem(source: Room, itemIndex: int, target: Room, amount: int): void</text>
+<text x="1403.0" y="284.0" class="mem">+ submitRequest(requester: String, roomNumber: int, itemName: String, quantity: int, reason: String): SupplyRequest</text>
+<text x="1403.0" y="298.0" class="mem">+ restoreRequest(request: SupplyRequest): void</text>
+<text x="1403.0" y="312.0" class="mem">+ possibleSources(request: SupplyRequest): List&lt;Room&gt;</text>
+<text x="1403.0" y="326.0" class="mem">+ fulfillRequest(request: SupplyRequest, source: Room): void</text>
+<text x="1403.0" y="340.0" class="mem">+ denyRequest(request: SupplyRequest): void</text>
+<text x="1403.0" y="354.0" class="mem">+ pendingRequestCount(): int</text>
+<text x="1403.0" y="368.0" class="mem">- nextRequestId(): int</text>
+<text x="1403.0" y="382.0" class="mem static">- requirePending(request: SupplyRequest): void</text>
+<text x="1403.0" y="396.0" class="mem">- requireUniqueNumber(number: int, ignore: Room): void</text>
+<text x="1403.0" y="410.0" class="mem">- findFreeSlot(): Point</text>
+</g>
+<g class="cls"><rect x="1397.0" y="462" width="451.59999999999997" height="200" class="box"/>
+<text x="1622.8" y="479" class="stereo">«final»</text>
+<text x="1622.8" y="493" class="name">MapFileIO</text>
+<line x1="1397.0" y1="496" x2="1848.6" y2="496" class="sep"/>
+<text x="1403.0" y="510.0" class="mem static">+ FOLDER: String = &quot;Saved Maps&quot;</text>
+<text x="1403.0" y="524.0" class="mem static">+ AUTOSAVE_FILE: String = &quot;autosave.txt&quot;</text>
+<text x="1403.0" y="538.0" class="mem static">- HEADER_V1, HEADER_V2, HEADER_V3: String</text>
+<line x1="1397.0" y1="544" x2="1848.6" y2="544" class="sep"/>
+<text x="1403.0" y="558.0" class="mem">- MapFileIO()</text>
+<text x="1403.0" y="572.0" class="mem static">+ save(file: Path, map: Map): void  throws IOException</text>
+<text x="1403.0" y="586.0" class="mem static">+ load(file: Path): Map  throws IOException</text>
+<text x="1403.0" y="600.0" class="mem static">- parseRoom(p: String[], v2: boolean, roomsLoadedSoFar: int): Room</text>
+<text x="1403.0" y="614.0" class="mem static">- parseItem(p: String[], v2: boolean): Item</text>
+<text x="1403.0" y="628.0" class="mem static">- parseRequest(p: String[]): SupplyRequest</text>
+<text x="1403.0" y="642.0" class="mem static">- encode(s: String): String</text>
+<text x="1403.0" y="656.0" class="mem static">- decode(s: String): String</text>
+</g>
+<g class="cls"><rect x="1397.0" y="708" width="841.0" height="312" class="box"/>
+<text x="1817.5" y="725" class="name">SupplyRequest</text>
+<line x1="1397.0" y1="728" x2="2238.0" y2="728" class="sep"/>
+<text x="1403.0" y="742.0" class="mem static">+ MAX_REASON: int = 200</text>
+<text x="1403.0" y="756.0" class="mem">- id: int {final}</text>
+<text x="1403.0" y="770.0" class="mem">- requester: String {final}</text>
+<text x="1403.0" y="784.0" class="mem">- roomNumber: int {final}</text>
+<text x="1403.0" y="798.0" class="mem">- itemName: String {final}</text>
+<text x="1403.0" y="812.0" class="mem">- quantity: int {final}</text>
+<text x="1403.0" y="826.0" class="mem">- reason: String {final}</text>
+<text x="1403.0" y="840.0" class="mem">- status: Status</text>
+<line x1="1397.0" y1="846" x2="2238.0" y2="846" class="sep"/>
+<text x="1403.0" y="860.0" class="mem">+ SupplyRequest(id: int, requester: String, roomNumber: int, itemName: String, quantity: int, reason: String, status: Status)</text>
+<text x="1403.0" y="874.0" class="mem">+ getId(): int</text>
+<text x="1403.0" y="888.0" class="mem">+ getRequester(): String</text>
+<text x="1403.0" y="902.0" class="mem">+ getRoomNumber(): int</text>
+<text x="1403.0" y="916.0" class="mem">+ getItemName(): String</text>
+<text x="1403.0" y="930.0" class="mem">+ getQuantity(): int</text>
+<text x="1403.0" y="944.0" class="mem">+ getReason(): String</text>
+<text x="1403.0" y="958.0" class="mem">+ getStatus(): Status</text>
+<text x="1403.0" y="972.0" class="mem">+ isPending(): boolean</text>
+<text x="1403.0" y="986.0" class="mem">~ markFulfilled(): void</text>
+<text x="1403.0" y="1000.0" class="mem">~ markDenied(): void</text>
+<text x="1403.0" y="1014.0" class="mem">+ toString(): String</text>
+</g>
+<g class="cls"><rect x="1397.0" y="1066" width="148.0" height="82" class="box"/>
+<text x="1471.0" y="1083" class="stereo">«enumeration»</text>
+<text x="1471.0" y="1097" class="name">SupplyRequest.Status</text>
+<line x1="1397.0" y1="1100" x2="1545.0" y2="1100" class="sep"/>
+<text x="1403.0" y="1114.0" class="mem">PENDING</text>
+<text x="1403.0" y="1128.0" class="mem">FULFILLED</text>
+<text x="1403.0" y="1142.0" class="mem">DENIED</text>
+</g>
+<g class="cls"><rect x="2328.0" y="90" width="293.2" height="228" class="box"/>
+<text x="2474.6" y="107" class="name">Map</text>
+<line x1="2328.0" y1="110" x2="2621.2" y2="110" class="sep"/>
+<text x="2334.0" y="124.0" class="mem static">+ WIDTH: int = 720</text>
+<text x="2334.0" y="138.0" class="mem static">+ HEIGHT: int = 500</text>
+<text x="2334.0" y="152.0" class="mem static">+ MAX_ROOMS: int = 16</text>
+<text x="2334.0" y="166.0" class="mem">- rooms: List&lt;Room&gt; {final}</text>
+<text x="2334.0" y="180.0" class="mem">- requests: List&lt;SupplyRequest&gt; {final}</text>
+<line x1="2328.0" y1="186" x2="2621.2" y2="186" class="sep"/>
+<text x="2334.0" y="200.0" class="mem">+ getRooms(): List&lt;Room&gt;</text>
+<text x="2334.0" y="214.0" class="mem">+ getRoomCount(): int</text>
+<text x="2334.0" y="228.0" class="mem">+ getRequests(): List&lt;SupplyRequest&gt;</text>
+<text x="2334.0" y="242.0" class="mem">+ findRoom(number: int): Room</text>
+<text x="2334.0" y="256.0" class="mem">+ roomAt(px: int, py: int): Room</text>
+<text x="2334.0" y="270.0" class="mem">~ addRoom(room: Room): void</text>
+<text x="2334.0" y="284.0" class="mem">~ removeRoom(room: Room): void</text>
+<text x="2334.0" y="298.0" class="mem">~ addRequest(request: SupplyRequest): void</text>
+<text x="2334.0" y="312.0" class="mem">+ toString(): String</text>
+</g>
+<g class="cls"><rect x="2328.0" y="364" width="629.8" height="480" class="box"/>
+<text x="2642.9" y="381" class="name">Room</text>
+<line x1="2328.0" y1="384" x2="2957.8" y2="384" class="sep"/>
+<text x="2334.0" y="398.0" class="mem static">+ WIDTH: int = 150</text>
+<text x="2334.0" y="412.0" class="mem static">+ HEIGHT: int = 100</text>
+<text x="2334.0" y="426.0" class="mem static">+ MAX_NAME: int = 40</text>
+<text x="2334.0" y="440.0" class="mem static">+ MAX_NUMBER: int = 99999</text>
+<text x="2334.0" y="454.0" class="mem static">+ MAX_CAPACITY: int = 1000000</text>
+<text x="2334.0" y="468.0" class="mem">- name: String</text>
+<text x="2334.0" y="482.0" class="mem">- number: int</text>
+<text x="2334.0" y="496.0" class="mem">- itemCapacity: int</text>
+<text x="2334.0" y="510.0" class="mem">- personCapacity: int</text>
+<text x="2334.0" y="524.0" class="mem">- x: int</text>
+<text x="2334.0" y="538.0" class="mem">- y: int</text>
+<text x="2334.0" y="552.0" class="mem">- inventory: ItemManager {final}</text>
+<line x1="2328.0" y1="558" x2="2957.8" y2="558" class="sep"/>
+<text x="2334.0" y="572.0" class="mem">+ Room(name: String, number: int, itemCapacity: int, personCapacity: int, x: int, y: int)</text>
+<text x="2334.0" y="586.0" class="mem static">+ gridSlot(index: int): Point</text>
+<text x="2334.0" y="600.0" class="mem">+ update(newName: String, newNumber: int, newItemCapacity: int, newPersonCapacity: int): void</text>
+<text x="2334.0" y="614.0" class="mem">+ moveTo(newX: int, newY: int): void</text>
+<text x="2334.0" y="628.0" class="mem">+ getItems(): List&lt;Item&gt;</text>
+<text x="2334.0" y="642.0" class="mem">+ totalQuantity(): int</text>
+<text x="2334.0" y="656.0" class="mem">+ remainingCapacity(): int</text>
+<text x="2334.0" y="670.0" class="mem">+ indexOf(itemName: String): int</text>
+<text x="2334.0" y="684.0" class="mem">+ addItem(item: Item): void</text>
+<text x="2334.0" y="698.0" class="mem">+ replaceItem(index: int, updated: Item): void</text>
+<text x="2334.0" y="712.0" class="mem">+ removeItem(index: int): void</text>
+<text x="2334.0" y="726.0" class="mem">+ reduceItem(index: int, amount: int): void</text>
+<text x="2334.0" y="740.0" class="mem">+ getName(): String</text>
+<text x="2334.0" y="754.0" class="mem">+ getNumber(): int</text>
+<text x="2334.0" y="768.0" class="mem">+ getItemCapacity(): int</text>
+<text x="2334.0" y="782.0" class="mem">+ getPersonCapacity(): int</text>
+<text x="2334.0" y="796.0" class="mem">+ getX(): int</text>
+<text x="2334.0" y="810.0" class="mem">+ getY(): int</text>
+<text x="2334.0" y="824.0" class="mem">+ getBounds(): Rectangle</text>
+<text x="2334.0" y="838.0" class="mem">+ toString(): String</text>
+</g>
+<g class="cls"><rect x="2328.0" y="890" width="319.59999999999997" height="172" class="box"/>
+<text x="2487.8" y="907" class="name">ItemManager</text>
+<line x1="2328.0" y1="910" x2="2647.6" y2="910" class="sep"/>
+<text x="2334.0" y="924.0" class="mem">- items: List&lt;Item&gt; {final}</text>
+<line x1="2328.0" y1="930" x2="2647.6" y2="930" class="sep"/>
+<text x="2334.0" y="944.0" class="mem">+ getItems(): List&lt;Item&gt;</text>
+<text x="2334.0" y="958.0" class="mem">+ size(): int</text>
+<text x="2334.0" y="972.0" class="mem">+ get(index: int): Item</text>
+<text x="2334.0" y="986.0" class="mem">+ totalQuantity(): int</text>
+<text x="2334.0" y="1000.0" class="mem">+ indexOf(itemName: String): int</text>
+<text x="2334.0" y="1014.0" class="mem">+ addItem(item: Item): void</text>
+<text x="2334.0" y="1028.0" class="mem">+ replaceItem(index: int, updated: Item): void</text>
+<text x="2334.0" y="1042.0" class="mem">+ removeItem(index: int): void</text>
+<text x="2334.0" y="1056.0" class="mem">+ reduceItem(index: int, amount: int): void</text>
+</g>
+<g class="cls"><rect x="2328.0" y="1108" width="385.59999999999997" height="270" class="box"/>
+<text x="2520.8" y="1125" class="name">Item</text>
+<line x1="2328.0" y1="1128" x2="2713.6" y2="1128" class="sep"/>
+<text x="2334.0" y="1142.0" class="mem static">+ MAX_NAME: int = 60</text>
+<text x="2334.0" y="1156.0" class="mem static">+ MAX_DESCRIPTION: int = 200</text>
+<text x="2334.0" y="1170.0" class="mem static">+ MAX_QUANTITY: int = 1000000</text>
+<text x="2334.0" y="1184.0" class="mem">- name: String</text>
+<text x="2334.0" y="1198.0" class="mem">- quantity: int</text>
+<text x="2334.0" y="1212.0" class="mem">- description: String</text>
+<line x1="2328.0" y1="1218" x2="2713.6" y2="1218" class="sep"/>
+<text x="2334.0" y="1232.0" class="mem">+ Item(name: String, quantity: int, description: String)</text>
+<text x="2334.0" y="1246.0" class="mem">+ getName(): String</text>
+<text x="2334.0" y="1260.0" class="mem">+ setName(name: String): void</text>
+<text x="2334.0" y="1274.0" class="mem">+ getQuantity(): int</text>
+<text x="2334.0" y="1288.0" class="mem">+ setQuantity(quantity: int): void</text>
+<text x="2334.0" y="1302.0" class="mem">+ getDescription(): String</text>
+<text x="2334.0" y="1316.0" class="mem">+ setDescription(description: String): void</text>
+<text x="2334.0" y="1330.0" class="mem">+ withQuantity(newQuantity: int): Item</text>
+<text x="2334.0" y="1344.0" class="mem">+ toString(): String</text>
+<text x="2334.0" y="1358.0" class="mem">+ equals(o: Object): boolean</text>
+<text x="2334.0" y="1372.0" class="mem">+ hashCode(): int</text>
+</g>
+<line x1="38" y1="1464" x2="98" y2="1464" class="edge" marker-end="url(#open)"/>
+<text x="108" y="1468" class="legend">association (field reference)</text>
+<line x1="341.6" y1="1464" x2="401.6" y2="1464" class="edge" marker-start="url(#odiamond)" marker-end="url(#open)"/>
+<text x="411.6" y="1468" class="legend">aggregation (holds a collection)</text>
+<line x1="664.4000000000001" y1="1464" x2="724.4000000000001" y2="1464" class="edge" marker-start="url(#fdiamond)" marker-end="url(#open)"/>
+<text x="734.4000000000001" y="1468" class="legend">composition (owns; lifetime tied)</text>
+<line x1="993.6000000000001" y1="1464" x2="1053.6000000000001" y2="1464" class="edge dashed" marker-end="url(#open)"/>
+<text x="1063.6000000000001" y="1468" class="legend">dependency (uses / creates)</text>
+<line x1="1284.4" y1="1464" x2="1344.4" y2="1464" class="edge" marker-start="url(#nest)"/>
+<text x="1354.4" y="1468" class="legend">nested / inner type</text>
+</svg>
+</body></html>
