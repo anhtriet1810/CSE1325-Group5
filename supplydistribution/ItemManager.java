@@ -1,6 +1,8 @@
 package supplydistribution;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /// backend file
 
@@ -58,9 +60,9 @@ public class ItemManager {
         items.set(index, newItem);
     }
 
-    // returns the Item arrayList
-    public ArrayList<Item> getItems() {
-        return items;
+    // returns a read-only view of the items; use the methods above to change them
+    public List<Item> getItems() {
+        return Collections.unmodifiableList(items);
     }
 
     // ---- helpers -----------------------------------------------------------

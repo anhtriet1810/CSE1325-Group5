@@ -1,45 +1,60 @@
 package supplydistribution;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /// backend file
 
+/**
+ * The building map: a fixed-size area holding up to MAX_ROOMS rooms.
+ * Only RoomManager adds or removes rooms (those methods are package-private),
+ * so the map-wide rules in RoomManager cannot be skipped.
+ */
 public class Map {
-    private String name;
-    private int width;
-    private int height;
-    private final int MIN_SIZE = 10;
-    private final int MAX_SIZE = 1000;
-    private List<Room> rooms;
+    // size of the map area, in pixels
+    public static final int WIDTH = 720;
+    public static final int HEIGHT = 500;
+    public static final int MAX_ROOMS = 16;
 
-    public Map(String name, int w, int h) {
-        if (w < MIN_SIZE || w > MAX_SIZE || h < MIN_SIZE || h > MAX_SIZE) {
-            throw new IllegalArgumentException("Map dimensions must be between " + MIN_SIZE + " and " + MAX_SIZE);
+    private final List<Room> rooms = new ArrayList<>();
+
+    /** Read-only list of the rooms, in the order they are drawn. */
+    public List<Room> getRooms() {
+        return Collections.unmodifiableList(rooms);
+    }
+
+    public int getRoomCount() {
+        return rooms.size();
+    }
+
+    /** Returns the room with this number, or null if there is none. */
+    public Room findRoom(int number) {
+        for (Room room : rooms) {
+            if (room.getNumber() == number) return room;
         }
-        this.name = name;
-        this.width = w;
-        this.height = h;
-        this.rooms = new ArrayList<>();
+        return null;
     }
 
-    public int getWidth() {
-        return width;
+    /** Returns the room at this point, or null. The last room drawn is on top, so it wins. */
+    public Room roomAt(int px, int py) {
+        for (int i = rooms.size() - 1; i >= 0; i--) {
+            if (rooms.get(i).getBounds().contains(px, py)) return rooms.get(i);
+        }
+        return null;
     }
 
-    public int getHeight() {
-        return height;
+    // package-private: only RoomManager changes the room list
+    void addRoom(Room room) {
+        rooms.add(room);
     }
 
-    public List<Room> getRoomList() {
-        return rooms;
-    }
-
-    public Room[] getRooms() {
-        return rooms.toArray(new Room[0]);
+    void removeRoom(Room room) {
+        rooms.remove(room);
     }
 
     @Override
     public String toString() {
-        return "Map: " + name + " [" + width + "x" + height + "] Rooms: " + rooms.size();
+        return "Map [" + WIDTH + "x" + HEIGHT + "] Rooms: " + rooms.size() + "/" + MAX_ROOMS;
     }
 }

@@ -15,21 +15,16 @@ public class Main {
 
     /** Optional console demo of backend helpers; not used by the GUI. */
     private static void runBackendDemo() {
-        Map campusMap = new Map("Main Campus", 100, 100);
-        RoomManager roomMgr = new RoomManager(campusMap);
-        ItemManager itemMgr = new ItemManager();
+        RoomManager roomMgr = new RoomManager(new Map());
 
-        Room lab = new Room(101, "Hardware Lab", "Lab", 25, 20, 10, 20);
-        Room storage = new Room(102, "Storage Closet", "Storage", 2, 50, 12, 20);
-        roomMgr.addRoom(lab);
-        roomMgr.addRoom(storage);
+        Room lab = roomMgr.addRoom("Hardware Lab", 101, 20, 25);
+        Room storage = roomMgr.addRoom("Storage Closet", 102, 50, 2);
+        lab.addItem(new Item("Rolling Chair", 15, "Office chairs"));
 
-        Item chairs = itemMgr.createItem("Rolling Chair", 15, "Office chairs");
-        lab.addItem(chairs);
-
-        System.out.println("Lab items before transfer: " + lab.getCurrentItemCount());
-        roomMgr.moveItem(chairs, 5, lab, storage);
-        System.out.println("Lab items after transfer: " + lab.getCurrentItemCount());
-        System.out.println("Storage items after transfer: " + storage.getCurrentItemCount());
+        System.out.println("Lab items before transfer: " + lab.getTotalQuantity());
+        roomMgr.moveItem(lab, 0, storage, 5);
+        System.out.println("Lab items after transfer: " + lab.getTotalQuantity());
+        System.out.println("Storage items after transfer: " + storage.getTotalQuantity());
+        System.out.println(roomMgr.getMap());
     }
 }
