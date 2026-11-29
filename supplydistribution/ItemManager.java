@@ -1,4 +1,5 @@
 package supplydistribution;
+
 import java.util.ArrayList;
 
 /// backend file
@@ -6,7 +7,7 @@ import java.util.ArrayList;
 public class ItemManager {
     private ArrayList<Item> items;
 
-    //constructor
+    // constructor
     public ItemManager() {
         items = new ArrayList<Item>();
     }
@@ -14,13 +15,12 @@ public class ItemManager {
     /**
      * Adds an item to the list. If an item with the same name already exists
      * (case-insensitive), quantities are merged instead of replacing the entry.
+     * Throws IllegalArgumentException if the merged quantity would go above
+     * Item.MAX_QUANTITY (the existing item is left unchanged in that case).
      */
-    public void addItem(Item item)
-    {
-        for (Item i : items)
-        {
-            if (i.getName().equalsIgnoreCase(item.getName()))
-            {
+    public void addItem(Item item) {
+        for (Item i : items) {
+            if (i.getName().equalsIgnoreCase(item.getName())) {
                 i.setQuantity(i.getQuantity() + item.getQuantity());
                 return;
             }
@@ -28,44 +28,62 @@ public class ItemManager {
         items.add(item);
     }
 
-    //creates a new Item object, does not add it to the Item arrayList.
+    // creates a new Item object, does not add it to the Item arrayList.
     public Item createItem(String name, int quantity, String description) {
-        Item item = new Item(name, quantity, description);
-        return item;
+        return new Item(name, quantity, description);
     }
 
-    //removes an Item from the Item arrayList.
+    // removes an Item from the Item arrayList.
+    // throws IllegalArgumentException if the item is not in the list
     public void deleteItem(Item item) {
-        if (items.contains(item)) {
-            items.remove(item);
-        } else {
-            System.err.println(String.format("Item:%s does not exist in the Item list.", item));
-        }
+        items.remove(indexOfExisting(item));
     }
 
-    //allows you to change the Item specified (if found) into another item.
+    // replaces the given item with a new item built from the given values.
+    // throws IllegalArgumentException if the item is not in the list, the new
+    // values are invalid, or another item already uses the new name
     public void editItem(Item item, String name, int quantity, String description) {
-        if (items.contains(item)) {
-            int index = items.indexOf(item);
-            items.set(index, createItem(name, quantity, description));
-        } else
-        {
-             System.err.println(String.format("Item:%s does not exist in the Item list.", item));
-        }
-    }
-    public void editItem(Item item, Item newItem) {
-        if (items.contains(item)) {
-            int index = items.indexOf(item);
-            items.set(index, newItem);
-        } else
-        {
-             System.err.println(String.format("Item:%s does not exist in the Item list.", item));
-        }
+        editItem(item, createItem(name, quantity, description));
     }
 
-    //returns the Item arrayList
-    public ArrayList<Item> getItems()
-    {
+    // replaces the given item with newItem.
+    // throws IllegalArgumentException if the item is not in the list or another
+    // item already uses newItem's name
+    public void editItem(Item item, Item newItem) {
+        int index = indexOfExisting(item);
+        if (nameTakenByOther(newItem.getName(), index)) {
+            throw new IllegalArgumentException(
+                    "An item named \"" + newItem.getName() + "\" already exists in this room.");
+        }
+        items.set(index, newItem);
+    }
+
+    // returns the Item arrayList
+    public ArrayList<Item> getItems() {
         return items;
+    }
+
+    // ---- helpers -----------------------------------------------------------
+
+    // returns the position of the item in the list.
+    // throws IllegalArgumentException if the item is not in the list
+    private int indexOfExisting(Item item) {
+        int index = items.indexOf(item);
+        if (index < 0) {
+            String name = item == null ? "(none)" : item.getName();
+            throw new IllegalArgumentException("Item \"" + name + "\" is not in this room.");
+        }
+        return index;
+    }
+
+    // true if an item other than the one at skipIndex already uses this name
+    // (case-insensitive)
+    private boolean nameTakenByOther(String name, int skipIndex) {
+        for (int i = 0; i < items.size(); i++) {
+            if (i != skipIndex && items.get(i).getName().equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

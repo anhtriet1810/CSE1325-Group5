@@ -25,8 +25,9 @@ public class Item {
         return name;
     }
 
-    // sets the name of the item, defaults to "Unnamed" if the given name is empty,
-    // null, or too long.
+    // sets the name of the item. Leading/trailing spaces are removed so that
+    // "Chair " and "Chair" count as the same name.
+    // throws IllegalArgumentException if the name is null, blank, or longer than MAX_NAME
     public void setName(String name) {
         String trimmedName = name != null ? name.trim() : null;
         if (trimmedName == null || trimmedName.isEmpty()) {
@@ -43,8 +44,8 @@ public class Item {
         return quantity;
     }
 
-    // sets the quantity of the item, defaults to 0 if the value is too low, or
-    // MAX_QUANTITY if the value is too high
+    // sets the quantity of the item.
+    // throws IllegalArgumentException if the quantity is negative or above MAX_QUANTITY
     public void setQuantity(int quantity) {
         if (quantity < 0) {
             throw new IllegalArgumentException("Quantity cannot be negative.");
@@ -60,10 +61,11 @@ public class Item {
         return description;
     }
 
-    // sets the description of the item, defaults to "No description" if null,
-    // empty, or too long
+    // sets the description of the item. The description is optional, so a null or
+    // blank value is stored as "No description". The text is kept exactly as typed.
+    // throws IllegalArgumentException if the description is longer than MAX_DESCRIPTION
     public void setDescription(String description) {
-        if (description == null || description.isEmpty()) {
+        if (description == null || description.isBlank()) {
             this.description = "No description";
         } else if (description.length() > MAX_DESCRIPTION) {
             throw new IllegalArgumentException(
