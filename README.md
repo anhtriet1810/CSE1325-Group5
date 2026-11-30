@@ -171,52 +171,54 @@ Tests were run in order from a fresh start of the program.
 
 | Test / Req. | Action / Input | Expected Result | Actual / Status | Tester / Date |
 |---|---|---|---|---|
-| TC-01 / FR-3 | Create Account: alice, pass1, pass1, ADMIN | "Account created. Please log in." | | |
-| TC-02 / FR-3 | Create Account: bob, abc, abc | "Password must be at least 4 characters." | | |
-| TC-03 / FR-3 | Create Account: bob, pass1, pass2 | "The passwords do not match." | | |
-| TC-04 / FR-3 | Create Account: alice again | "That username is already taken." | | |
-| TC-05 / FR-6 | Login: nobody / pass1 | "Account not found. Please create an account first." | | |
-| TC-06 / FR-6 | Login: alice / ADMIN / wrong | "Incorrect password or account type." | | |
-| TC-07 / FR-6 | Login: alice / ADMIN / pass1 | Main menu: "Welcome, alice!" | | |
-| TC-08 / FR-1 | Create Map → Add Room: Main Storage, 101, 200, 5 | Room appears; "Rooms: 1/16" | | |
-| TC-09 / FR-1 | Add Room: Science Lab, 102, 50, 30 | Second room appears; "Rooms: 2/16" | | |
-| TC-10 / FR-1 | Add Room with a blank name | "Room name cannot be empty." | | |
-| TC-11 / FR-1 | Add Room with number 101 | Room number 101 is already used by "Main Storage". | | |
-| TC-12 / FR-12 | Click Main Storage, then empty space | Details shown; then "No room selected." | | |
-| TC-13 / FR-10 | Edit Science Lab → Chemistry Lab, person cap 25 | New name and capacity shown | | |
-| TC-14 / FR-4 | New Item in Main Storage: Beaker, 100 | "Beaker - 100" | | |
-| TC-15 / FR-4 | New Item: beaker, 20 | Merged: "Beaker - 120" | | |
-| TC-16 / FR-4 | New Item: Chair, 90 | "Not enough capacity in room 101 (80 units free, 90 needed)." | | |
-| TC-17 / FR-4 | New Item with a blank name | "Name cannot be null or empty." | | |
-| TC-18 / FR-11 | Edit Beaker → 150 | "Beaker - 150" | | |
-| TC-19 / FR-11 | Edit Beaker → 250 | "That quantity exceeds this room's item capacity." | | |
-| TC-20 / FR-5 | Add Old Stool 5, then Delete Item | Old Stool removed | | |
-| TC-21 / FR-9 | Move Beaker → Chemistry Lab, 20 | Storage 130, Lab 20 | | |
-| TC-22 / FR-9 | Move Beaker → Chemistry Lab, 40 | "Not enough capacity in room 102 (30 units free, 40 needed)." | | |
-| TC-23 / FR-10 | Edit Chemistry Lab → item cap 10 | "Item capacity cannot be less than the 20 units already stored in this room." | | |
-| TC-24 / FR-13 | Drag a room, then past the edge | Room moves and stops at the border | | |
-| TC-25 / FR-7 | Save Map → tc-map.txt | "Map saved successfully." | | |
-| TC-26 / FR-6 | Log in as STUDENT stu → Load tc-map.txt | View only; edit buttons disabled; cannot drag | | |
-| TC-27 / FR-14 | As stu: Request Supplies with a blank item | "Item name cannot be empty." | | |
-| TC-28 / FR-14 | As stu: Chemistry Lab → Chair, 4 → Submit; Save Map | "Request #1 submitted."; "Pending requests: 1" | | |
-| TC-29 / FR-15 | As stu: View Requests | #1 PENDING listed; only Close button | | |
-| TC-30 / FR-15 | As alice: load map → Fulfill #1 | No other room has 4 "Chair". | | |
-| TC-31 / FR-15 | Add Chair 30 to Main Storage → Fulfill #1 | #1 FULFILLED; Lab Chair 4; Storage Chair 26 | | |
-| TC-32 / FR-15 | Fulfill #1 again | "Request #1 is already fulfilled." | | |
-| TC-33 / FR-15 | Request Projector 1 → Deny → Yes | #2 DENIED | | |
-| TC-34 / FR-2 | Add Temp Room 103 → Remove Room → Yes | Room removed; "Rooms: 2/16" | | |
-| TC-35 / FR-1 | Add Room with 16 rooms on the map | "The map is full (16 rooms maximum). Remove a room first." | | |
-| TC-36 / FR-8 | Open Different Map → a non-map text file | "The selected file is not a valid map." | | |
-| TC-37 / FR-7 | Close Map with unsaved changes → Cancel, then Don't Save | Cancel keeps the map; Don't Save writes autosave.txt | | |
-| TC-38 / Integration | Admin builds and saves → Student requests → Admin fulfills → save, close, reload | All rooms, items, positions and request statuses match | | |
-| TC-39 / FR-6 | Close Map → Logout | Empty login screen | | |
-| TC-40 / Automated | Run `TestAll` and `TestFileIO` | 139 and 38 passed, 0 failed | | |
+| TC-01 / FR-3 | Create Account: alice, pass1, pass1, ADMIN | "Account created. Please log in." | Account is created successfully. The login screen has 'alice' for name and ADMIN role — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-02 / FR-3 | Create Account: bob, abc, abc | "Password must be at least 4 characters." | Warning confirmed: "Password must be at least 4 characters". The username is kept and the password boxes are cleared — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-03 / FR-3 | Create Account: bob, pass1, pass2 | "The passwords do not match." | Warning confirmed: "The password do not match" with nothing is created further. — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-04 / FR-3 | Create Account: alice again | "That username is already taken." | Warning confirmed: "That username is already taken." and nothing is created further. The original username is not affected — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-05 / FR-6 | Login: nobody / pass1 | "Account not found. Please create an account first." | Warning confirmed: "Account not found. Please create an account first" — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-06 / FR-6 | Login: alice / ADMIN / wrong | "Incorrect password or account type." | Warning confirmed: "Incorrect password or account type" with the password box being cleared — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-07 / FR-6 | Login: alice / ADMIN / pass1 | Main menu: "Welcome, alice!" | Logging in successfully with every buttons enabled — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-08 / FR-1 | Create Map → Add Room: Main Storage, 101, 200, 5 | Room appears; "Rooms: 1/16" | Room created successfully with expected information — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-09 / FR-1 | Add Room: Science Lab, 102, 50, 30 | Second room appears; "Rooms: 2/16" | Room created successfully with expected information — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-10 / FR-1 | Add Room with a blank name | "Room name cannot be empty." | Warning confirmed: "Room name cannot be empty" with the form still opens — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-11 / FR-1 | Add Room with number 101 | Room number 101 is already used by "Main Storage". | Warning confirmed with the expected format — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-12 / FR-12 | Click Main Storage, then empty space | Details shown; then "No room selected." | The information box works as expected — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-13 / FR-10 | Edit Science Lab → Chemistry Lab, person cap 25 | New name and capacity shown | Changing information is successful — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-14 / FR-4 | New Item in Main Storage: Beaker, 100 | "Beaker - 100" | The information is shown as expected — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-15 / FR-4 | New Item: beaker, 20 | Merged: "Beaker - 120" | The name is different but it still merges successfully — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-16 / FR-4 | New Item: Chair, 90 | "Not enough capacity in room 101 (80 units free, 90 needed)." | Warning confirmed: The expected response is show with the correct numbers — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-17 / FR-4 | New Item with a blank name | "Name cannot be null or empty." | Warning confirmed: "Name cannot be null of empty" — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-18 / FR-11 | Edit Beaker → 150 | "Beaker - 150" | Changes are done succesfully — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-19 / FR-11 | Edit Beaker → 250 | "That quantity exceeds this room's item capacity." | Warning confirmed: "That quantity exceeds this room's item capacity" with nothing changes further — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-20 / FR-5 | Add Old Stool 5, then Delete Item | Old Stool removed | The changes is completed with the deletion of the old item — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-21 / FR-9 | Move Beaker → Chemistry Lab, 20 | Storage 130, Lab 20 | The transfer is completed successfully with expected results — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-22 / FR-9 | Move Beaker → Chemistry Lab, 40 | "Not enough capacity in room 102 (30 units free, 40 needed)." | Warning confirmed with the expected format — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
+| TC-23 / FR-10 | Edit Chemistry Lab → item cap 10 | "Item capacity cannot be less than the 20 units already stored in this room." | Not run yet | — |
+| TC-24 / FR-13 | Drag a room, then past the edge | Room moves and stops at the border | Not run yet | — |
+| TC-25 / FR-7 | Save Map → tc-map.txt | "Map saved successfully." | Not run yet | — |
+| TC-26 / FR-6 | Log in as STUDENT stu → Load tc-map.txt | View only; edit buttons disabled; cannot drag | Not run yet | — |
+| TC-27 / FR-14 | As stu: Request Supplies with a blank item | "Item name cannot be empty." | Not run yet | — |
+| TC-28 / FR-14 | As stu: Chemistry Lab → Chair, 4 → Submit; Save Map | "Request #1 submitted."; "Pending requests: 1" | Not run yet | — |
+| TC-29 / FR-15 | As stu: View Requests | #1 PENDING listed; only Close button | Not run yet | — |
+| TC-30 / FR-15 | As alice: load map → Fulfill #1 | No other room has 4 "Chair". | Not run yet | — |
+| TC-31 / FR-15 | Add Chair 30 to Main Storage → Fulfill #1 | #1 FULFILLED; Lab Chair 4; Storage Chair 26 | Not run yet | — |
+| TC-32 / FR-15 | Fulfill #1 again | "Request #1 is already fulfilled." | Not run yet | — |
+| TC-33 / FR-15 | Request Projector 1 → Deny → Yes | #2 DENIED | Not run yet | — |
+| TC-34 / FR-2 | Add Temp Room 103 → Remove Room → Yes | Room removed; "Rooms: 2/16" | Not run yet | — |
+| TC-35 / FR-1 | Add Room with 16 rooms on the map | "The map is full (16 rooms maximum). Remove a room first." | Not run yet | — |
+| TC-36 / FR-8 | Open Different Map → a non-map text file | "The selected file is not a valid map." | Not run yet | — |
+| TC-37 / FR-7 | Close Map with unsaved changes → Cancel, then Don't Save | Cancel keeps the map; Don't Save writes autosave.txt | Not run yet | — |
+| TC-38 / Integration | Admin builds and saves → Student requests → Admin fulfills → save, close, reload | All rooms, items, positions and request statuses match | Not run yet | — |
+| TC-39 / FR-6 | Close Map → Logout | Empty login screen | Not run yet | — |
+| TC-40 / Automated | Run `TestAll` and `TestFileIO` | 139 and 38 passed, 0 failed | All automated passed — **PASS** | Nghia Nguyen Phuoc Huu / Nov 29, 2026 |
 
 **Automated tests:** `TestAll` (139 checks: every model and manager class, valid and invalid input, one end-to-end workflow) and `TestFileIO` (38 checks: save/load, old file versions, 13 kinds of broken file).
 
 **Retests:** BUG-01 → TestAll Item; BUG-02 → TC-17; BUG-03 → TestAll ItemManager; BUG-04 → TC-08–24; BUG-05 → TC-27–33; BUG-06, BUG-07 → TC-40; BUG-08 → TC-05–08.
 
-**Summary: TO FILL IN** (e.g. "All 40 tests passed; no unresolved issues.")
+**Summary (current progress):** 23 of 40 tests run, all PASS (TC-01 – TC-22 manual, TC-40 automated: 177 of 177 checks). TC-23 – TC-39 not run yet. No failures so far.
+
+**TO FILL IN:** update this summary once TC-23 – TC-39 are run.
 
 ---
 
