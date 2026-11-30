@@ -54,6 +54,7 @@ public class TestAll {
         testMoveItem();
         testSupplyRequests();
         testUser();
+        testAccounts();
         testIntegration();
 
         System.out.println("\n=== Summary ===");
@@ -398,6 +399,49 @@ public class TestAll {
         java.util.Arrays.fill(password, '\0');
         check("User keeps its own copy of the password", admin.passwordMatches("secret".toCharArray()));
         check("three access levels", AccessLevel.values().length == 3);
+    }
+
+    // ====================================================================
+    static void testAccounts() {
+        System.out.println("\n=== AccountManager (Create Account / Login) ===");
+        AccountManager am = new AccountManager();
+        User sam = am.createAccount("  sam  ", AccessLevel.ADMIN, "pass1".toCharArray(), "pass1".toCharArray());
+        check("createAccount returns the user (username trimmed)",
+                sam.getUsername().equals("sam") && sam.getRole() == AccessLevel.ADMIN && am.getAccountCount() == 1);
+
+        expectError("blank username rejected",
+                () -> am.createAccount(" ", AccessLevel.STUDENT, "pass1".toCharArray(), "pass1".toCharArray()),
+                "Enter a username.");
+        expectError("duplicate username rejected (also with spaces around it)",
+                () -> am.createAccount(" sam", AccessLevel.STUDENT, "pass1".toCharArray(), "pass1".toCharArray()),
+                "That username is already taken.");
+        expectError("password shorter than 4 rejected",
+                () -> am.createAccount("amy", AccessLevel.STUDENT, "abc".toCharArray(), "abc".toCharArray()),
+                "Password must be at least 4 characters.");
+        expectError("passwords that do not match rejected",
+                () -> am.createAccount("amy", AccessLevel.STUDENT, "pass1".toCharArray(), "pass2".toCharArray()),
+                "The passwords do not match.");
+        expectError("missing account type rejected",
+                () -> am.createAccount("amy", null, "pass1".toCharArray(), "pass1".toCharArray()),
+                "Choose an account type.");
+        check("failed sign-ups added nothing", am.getAccountCount() == 1);
+        check("a password of exactly 4 characters is allowed",
+                am.createAccount("amy", AccessLevel.STUDENT, "abcd".toCharArray(), "abcd".toCharArray()) != null);
+
+        check("login with the right details returns the user",
+                am.login(" sam ", AccessLevel.ADMIN, "pass1".toCharArray()) == sam);
+        expectError("login with an unknown username rejected",
+                () -> am.login("nobody", AccessLevel.ADMIN, "pass1".toCharArray()),
+                "Account not found. Please create an account first.");
+        expectError("login with the wrong password rejected",
+                () -> am.login("sam", AccessLevel.ADMIN, "wrong".toCharArray()),
+                "Incorrect password or account type.");
+        expectError("login with the wrong account type rejected",
+                () -> am.login("sam", AccessLevel.STUDENT, "pass1".toCharArray()),
+                "Incorrect password or account type.");
+        expectError("passwords are case-sensitive",
+                () -> am.login("sam", AccessLevel.ADMIN, "PASS1".toCharArray()),
+                "Incorrect password or account type.");
     }
 
     // ====================================================================

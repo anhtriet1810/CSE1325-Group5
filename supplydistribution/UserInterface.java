@@ -24,17 +24,13 @@ public class UserInterface extends JFrame {
     private static final String CARD_MENU = "menu";
     private static final String CARD_MAP = "map";
 
-    private static final int MIN_PASSWORD_LENGTH = 4;
     private static final Dimension SMALL_SIZE = new Dimension(480, 380);
     private static final Dimension MAP_SIZE = new Dimension(1060, 720);
 
     // ---- state -----------------------------------------------------------
     private final CardLayout cards = new CardLayout();
     private final JPanel screens = new JPanel(cards);
-    // Fully qualified because the project has its own Map class (see Software
-    // Design).
-    private final java.util.Map<String, User> accounts = new java.util.HashMap<>(); // hash map format: (String Name,
-                                                                                    // User user)
+    private final AccountManager accountManager = new AccountManager();
     private User currentUser; // null when nobody is logged in
     private JPanel activeMap; // null when no map is open
 
@@ -189,29 +185,26 @@ public class UserInterface extends JFrame {
                 if (result != JOptionPane.OK_OPTION)
                     return;
 
-                String newName = name.getText().trim();
                 AccessLevel newRole = (AccessLevel) role.getSelectedItem();
                 char[] newPassword = pass.getPassword();
                 char[] newConfirm = confirm.getPassword();
-                String problem = validateNewAccount(newName, newPassword, newConfirm);
-
-                if (problem == null) {
-                    accounts.put(newName, new User(newName, newRole, newPassword));
-                    Arrays.fill(newPassword, '\0');
-                    Arrays.fill(newConfirm, '\0');
-                    usernameField.setText(newName);
-                    accountType.setSelectedItem(newRole);
+                try {
+                    User user = accountManager.createAccount(name.getText(), newRole, newPassword, newConfirm);
+                    usernameField.setText(user.getUsername());
+                    accountType.setSelectedItem(user.getRole());
                     passwordField.setText("");
                     showMessage("Account created. Please log in.", "Account Created",
                             JOptionPane.INFORMATION_MESSAGE);
                     return;
+                } catch (IllegalArgumentException ex) {
+                    pass.setText("");
+                    confirm.setText("");
+                    showMessage(ex.getMessage(), "Cannot Create Account", JOptionPane.WARNING_MESSAGE);
+                } finally {
+                    // wipe the typed passwords from memory whether or not it worked
+                    Arrays.fill(newPassword, '\0');
+                    Arrays.fill(newConfirm, '\0');
                 }
-
-                Arrays.fill(newPassword, '\0');
-                Arrays.fill(newConfirm, '\0');
-                pass.setText("");
-                confirm.setText("");
-                showMessage(problem, "Cannot Create Account", JOptionPane.WARNING_MESSAGE);
             }
         } finally {
             pass.setText("");
@@ -219,42 +212,19 @@ public class UserInterface extends JFrame {
         }
     }
 
-    /**
-     * Returns a message describing the first problem found, or null if the input is
-     * valid.
-     */
-    private String validateNewAccount(String username, char[] password, char[] confirm) {
-        if (username.isEmpty())
-            return "Enter a username.";
-        if (accounts.containsKey(username))
-            return "That username is already taken.";
-        if (password.length < MIN_PASSWORD_LENGTH) {
-            return "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.";
-        }
-        if (!Arrays.equals(password, confirm))
-            return "The passwords do not match.";
-        return null;
-    }
-
     private void login() {
-        String username = usernameField.getText().trim();
         AccessLevel role = (AccessLevel) accountType.getSelectedItem();
         char[] entered = passwordField.getPassword();
-
-        User user = accounts.get(username);
-        boolean valid = user != null && user.getRole().equals(role) && user.passwordMatches(entered);
-        Arrays.fill(entered, '\0');
-        passwordField.setText("");
-
-        if (!valid) {
-            if (user == null) {
-                showMessage("Account not found. Please create an account first.",
-                        "Account Not Found", JOptionPane.WARNING_MESSAGE);
-            } else {
-                showMessage("Incorrect password or account type.",
-                        "Login Unsuccessful", JOptionPane.WARNING_MESSAGE);
-            }
+        User user;
+        try {
+            user = accountManager.login(usernameField.getText(), role, entered);
+        } catch (IllegalArgumentException ex) {
+            showMessage(ex.getMessage(), "Login Unsuccessful", JOptionPane.WARNING_MESSAGE);
             return;
+        } finally {
+            // wipe the typed password whether or not the login worked
+            Arrays.fill(entered, '\0');
+            passwordField.setText("");
         }
 
         currentUser = user;
