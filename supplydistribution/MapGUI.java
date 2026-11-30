@@ -1,4 +1,5 @@
 package supplydistribution;
+
 import javax.swing.*;
 //import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -21,17 +22,23 @@ import java.util.List;
  */
 public class MapGUI extends JPanel {
     private static final long serialVersionUID = 1L;
-    //unused due to AccessLevel.java
-    //private static final String ROLE_STUDENT = "Student";
+    // unused due to AccessLevel.java
+    // private static final String ROLE_STUDENT = "Student";
     private static final Color SELECTED_FILL = new Color(168, 215, 178);
     private static final Color SELECTED_BORDER = new Color(40, 110, 60);
 
-    /** Called by the Add Room / Edit Room dialog; throws IllegalArgumentException if input is invalid. */
+    /**
+     * Called by the Add Room / Edit Room dialog; throws IllegalArgumentException if
+     * input is invalid.
+     */
     private interface RoomAction {
         void apply(String name, int number, int itemCapacity, int personCapacity);
     }
 
-    /** Called by the New Item / Edit Item dialog; throws IllegalArgumentException if input is invalid. */
+    /**
+     * Called by the New Item / Edit Item dialog; throws IllegalArgumentException if
+     * input is invalid.
+     */
     private interface ItemAction {
         void apply(Item item);
     }
@@ -40,10 +47,10 @@ public class MapGUI extends JPanel {
     private final boolean canEdit;
     private final Runnable onClose;
 
-    private final List<RoomView> rooms = new ArrayList<>();
-    private RoomView selected;
-    private RoomView listedRoom;   // room whose items are currently in the list
-    private boolean dirty;         // unsaved changes?
+    private RoomManager roomManager = new RoomManager(new Map());
+    private Room selected;
+    private Room listedRoom; // room whose items are currently in the list
+    private boolean dirty; // unsaved changes?
 
     private final MapCanvas canvas = new MapCanvas();
     private final JTextArea details = new JTextArea();
@@ -61,14 +68,17 @@ public class MapGUI extends JPanel {
 
     /**
      * @param role         "Student", "Faculty" or "Admin"
-     * @param loadExisting true = ask for a map file right away; false = start a new map
-     * @param onClose      run when the user closes the map (or cancels the initial load)
+     * @param loadExisting true = ask for a map file right away; false = start a new
+     *                     map
+     * @param onClose      run when the user closes the map (or cancels the initial
+     *                     load)
      */
     public MapGUI(AccessLevel role, boolean loadExisting, Runnable onClose) {
         super(new BorderLayout(8, 8));
         this.role = role;
         this.canEdit = !AccessLevel.STUDENT.equals(role);
-        this.onClose = onClose != null ? onClose : () -> { };
+        this.onClose = onClose != null ? onClose : () -> {
+        };
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         add(buildToolbar(), BorderLayout.NORTH);
@@ -80,7 +90,8 @@ public class MapGUI extends JPanel {
         if (loadExisting) {
             // Later, so the panel is already on screen when the file chooser opens.
             SwingUtilities.invokeLater(() -> {
-                if (!loadMapFromChooser()) this.onClose.run();
+                if (!loadMapFromChooser())
+                    this.onClose.run();
             });
         } else {
             // Start with a blank map — no default room.
@@ -144,7 +155,7 @@ public class MapGUI extends JPanel {
 
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                          boolean isSelected, boolean hasFocus) {
+                    boolean isSelected, boolean hasFocus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, hasFocus);
                 if (value instanceof Item) {
                     Item item = (Item) value;
@@ -155,7 +166,8 @@ public class MapGUI extends JPanel {
             }
         });
         itemList.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) updateButtons();
+            if (!e.getValueIsAdjusting())
+                updateButtons();
         });
         JScrollPane itemPane = new JScrollPane(itemList);
         itemPane.setBorder(BorderFactory.createTitledBorder("Inventory (hover for description)"));
@@ -176,7 +188,7 @@ public class MapGUI extends JPanel {
     // Refreshing the screen
     // ======================================================================
 
-    private void select(RoomView room) {
+    private void select(Room room) {
         selected = room;
         refreshAll();
     }
@@ -204,11 +216,13 @@ public class MapGUI extends JPanel {
         }
         details.setText("Room: " + selected.getName()
                 + "\nNumber: " + selected.getNumber()
-                + "\nItem Capacity: " + selected.totalQuantity() + " / " + selected.getItemCapacity()
+                + "\nItem Capacity: " + selected.getTotalQuantity() + " / " + selected.getItemCapacity()
                 + "\nPerson Capacity: " + selected.getPersonCapacity()
                 + "\nDifferent items: " + selected.getItems().size());
-        for (Item item : selected.getItems()) itemListModel.addElement(item);
-        if (keep >= 0 && keep < itemListModel.size()) itemList.setSelectedIndex(keep);
+        for (Item item : selected.getItems())
+            itemListModel.addElement(item);
+        if (keep >= 0 && keep < itemListModel.size())
+            itemList.setSelectedIndex(keep);
     }
 
     private void updateButtons() {
@@ -220,12 +234,12 @@ public class MapGUI extends JPanel {
         newItemButton.setEnabled(canEdit && hasRoom);
         editItemButton.setEnabled(canEdit && hasItem);
         deleteItemButton.setEnabled(canEdit && hasItem);
-        moveItemButton.setEnabled(canEdit && hasItem && rooms.size() > 1);
+        moveItemButton.setEnabled(canEdit && hasItem && roomManager.getMap().getRoomCount() > 1);
     }
 
     private void updateStatus() {
         status.setText("Access level: " + role + (canEdit ? "" : " (view only)")
-                + "   |   Rooms: " + rooms.size() + "/" + RoomView.MAX_ROOMS
+                + "   |   Rooms: " + roomManager.getMap().getRoomCount() + "/" + Map.MAX_ROOMS
                 + (dirty ? "   |   Unsaved changes" : ""));
     }
 
@@ -234,54 +248,54 @@ public class MapGUI extends JPanel {
     // ======================================================================
 
     private void addRoom() {
-        if (rooms.size() >= RoomView.MAX_ROOMS) {
-            error("The map is full (" + RoomView.MAX_ROOMS + " rooms maximum). Remove a room first.");
-            return;
-        }
-        Point slot = findFreeSlot();
-        if (slot == null) {
-            error("There is no free space left on the map. Move or remove a room first.");
+        // check the room limit and free space before showing the form
+        try {
+            roomManager.checkCanAddRoom();
+        } catch (IllegalArgumentException ex) {
+            error(ex.getMessage());
             return;
         }
         promptRoom("Add Room", "Confirm Room Creation", null, (name, number, itemCap, personCap) -> {
-            requireUniqueNumber(number, null);
-            RoomView room = new RoomView(name, number, itemCap, personCap, slot.x, slot.y);
-            rooms.add(room);
-            selected = room;
+            selected = roomManager.addRoom(name, number, itemCap, personCap);
             changed();
         });
     }
 
     private void editRoom() {
-        if (selected == null) return;
+        if (selected == null)
+            return;
         promptRoom("Edit Room", "Save Changes", selected, (name, number, itemCap, personCap) -> {
-            requireUniqueNumber(number, selected);
-            selected.update(name, number, itemCap, personCap);
+            roomManager.editRoom(selected, name, number, itemCap, personCap);
             changed();
         });
     }
 
     private void removeRoom() {
-        if (selected == null) return;
+        if (selected == null)
+            return;
         int count = selected.getItems().size();
         String message = "Remove room " + selected + "?"
                 + (count > 0 ? "\nIts " + count + " item type(s) will be deleted too." : "");
         if (JOptionPane.showConfirmDialog(this, message, "Confirm Remove Room",
-                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
-        rooms.remove(selected);
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
+            return;
+        roomManager.removeRoom(selected);
         selected = null;
         changed();
     }
 
-    /** Shows the room form until the input is accepted by the action (true) or the user cancels (false). */
-    private boolean promptRoom(String title, String confirmLabel, RoomView existing, RoomAction action) {
+    /**
+     * Shows the room form until the input is accepted by the action (true) or the
+     * user cancels (false).
+     */
+    private boolean promptRoom(String title, String confirmLabel, Room existing, RoomAction action) {
         JTextField name = new JTextField(existing == null ? "" : existing.getName());
         JSpinner number = new JSpinner(new SpinnerNumberModel(
-                existing == null ? nextRoomNumber() : existing.getNumber(), 0, RoomView.MAX_NUMBER, 1));
+                existing == null ? roomManager.nextRoomNumber() : existing.getNumber(), 0, Room.MAX_NUMBER, 1));
         JSpinner itemCap = new JSpinner(new SpinnerNumberModel(
-                existing == null ? 100 : existing.getItemCapacity(), 0, RoomView.MAX_CAPACITY, 1));
+                existing == null ? 100 : existing.getItemCapacity(), 0, Room.MAX_CAPACITY, 1));
         JSpinner personCap = new JSpinner(new SpinnerNumberModel(
-                existing == null ? 10 : existing.getPersonCapacity(), 0, RoomView.MAX_CAPACITY, 1));
+                existing == null ? 10 : existing.getPersonCapacity(), 0, Room.MAX_CAPACITY, 1));
         JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
         form.add(new JLabel("Room Name:"));
         form.add(name);
@@ -292,11 +306,12 @@ public class MapGUI extends JPanel {
         form.add(new JLabel("Person Capacity:"));
         form.add(personCap);
 
-        Object[] options = {confirmLabel, "Cancel"};
+        Object[] options = { confirmLabel, "Cancel" };
         while (true) {
             int choice = JOptionPane.showOptionDialog(this, form, title, JOptionPane.DEFAULT_OPTION,
                     JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
-            if (choice != 0) return false;
+            if (choice != 0)
+                return false;
             try {
                 action.apply(name.getText(), spinnerValue(number), spinnerValue(itemCap), spinnerValue(personCap));
                 return true;
@@ -306,49 +321,14 @@ public class MapGUI extends JPanel {
         }
     }
 
-    private int nextRoomNumber() {
-        int next = 101;
-        for (RoomView room : rooms) next = Math.max(next, room.getNumber() + 1);
-        return Math.min(next, RoomView.MAX_NUMBER);
-    }
-
-    private void requireUniqueNumber(int number, RoomView ignore) {
-        for (RoomView room : rooms) {
-            if (room != ignore && room.getNumber() == number) {
-                throw new IllegalArgumentException("Room number " + number + " is already used by \""
-                        + room.getName() + "\".");
-            }
-        }
-    }
-
-    /** First default grid slot not covered by an existing room, or null if the map is crowded. */
-    private Point findFreeSlot() {
-        for (int i = 0; i < RoomView.MAX_ROOMS; i++) {
-            Point p = RoomView.gridSlot(i);
-            Rectangle slot = new Rectangle(p.x, p.y, RoomView.WIDTH, RoomView.HEIGHT);
-            boolean free = true;
-            for (RoomView room : rooms) {
-                if (room.getBounds().intersects(slot)) { free = false; break; }
-            }
-            if (free) return p;
-        }
-        return null;
-    }
-
-    private RoomView roomAt(int px, int py) {
-        for (int i = rooms.size() - 1; i >= 0; i--) { // last drawn = on top
-            if (rooms.get(i).getBounds().contains(px, py)) return rooms.get(i);
-        }
-        return null;
-    }
-
     // ======================================================================
     // Items
     // ======================================================================
 
     private void newItem() {
-        if (selected == null) return;
-        promptItem("New Item (free capacity: " + selected.remainingCapacity() + ")", "Confirm", null, item -> {
+        if (selected == null)
+            return;
+        promptItem("New Item (free capacity: " + selected.getRemainingCapacity() + ")", "Confirm", null, item -> {
             selected.addItem(item);
             changed();
         });
@@ -356,7 +336,8 @@ public class MapGUI extends JPanel {
 
     private void editItem() {
         int index = itemList.getSelectedIndex();
-        if (selected == null || index < 0) return;
+        if (selected == null || index < 0)
+            return;
         Item existing = selected.getItems().get(index);
         promptItem("Edit Item", "Save Changes", existing, item -> {
             selected.replaceItem(index, item);
@@ -366,21 +347,24 @@ public class MapGUI extends JPanel {
 
     private void deleteItem() {
         int index = itemList.getSelectedIndex();
-        if (selected == null || index < 0) return;
+        if (selected == null || index < 0)
+            return;
         if (JOptionPane.showConfirmDialog(this, "Delete selected item?", "Confirm Delete",
-                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
+            return;
         selected.removeItem(index);
         changed();
     }
 
     /** Moves some (or all) units of the selected item to another room. */
     private void moveItem() {
-        RoomView source = selected;
+        Room source = selected;
         int index = itemList.getSelectedIndex();
-        if (source == null || index < 0) return;
+        if (source == null || index < 0)
+            return;
         Item item = source.getItems().get(index);
 
-        List<RoomView> targets = new ArrayList<>(rooms);
+        List<Room> targets = new ArrayList<>(roomManager.getMap().getRooms());
         targets.remove(source);
         if (targets.isEmpty()) {
             error("Add another room first.");
@@ -388,8 +372,8 @@ public class MapGUI extends JPanel {
         }
         String[] labels = new String[targets.size()];
         for (int i = 0; i < labels.length; i++) {
-            RoomView t = targets.get(i);
-            labels[i] = t + "  (free: " + t.remainingCapacity() + ")";
+            Room t = targets.get(i);
+            labels[i] = t + "  (free: " + t.getRemainingCapacity() + ")";
         }
         JComboBox<String> destination = new JComboBox<>(labels);
         JSpinner amount = new JSpinner(new SpinnerNumberModel(1, 1, item.getQuantity(), 1));
@@ -402,13 +386,13 @@ public class MapGUI extends JPanel {
         while (true) {
             int result = JOptionPane.showConfirmDialog(this, form, "Move Item",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-            if (result != JOptionPane.OK_OPTION) return;
-            RoomView target = targets.get(destination.getSelectedIndex());
+            if (result != JOptionPane.OK_OPTION)
+                return;
+            Room target = targets.get(destination.getSelectedIndex());
             int n = spinnerValue(amount);
             try {
-                // Add first: if the destination is full this throws and nothing is changed.
-                target.addItem(new Item(item.getName(), n, item.getDescription()));
-                source.reduceItem(index, n);
+                // RoomManager fills the target first: if it is full, nothing changes.
+                roomManager.moveItem(source, index, target, n);
                 changed();
                 return;
             } catch (IllegalArgumentException ex) {
@@ -417,7 +401,10 @@ public class MapGUI extends JPanel {
         }
     }
 
-    /** Shows the item form until the action accepts it (true) or the user cancels (false). */
+    /**
+     * Shows the item form until the action accepts it (true) or the user cancels
+     * (false).
+     */
     private boolean promptItem(String title, String confirmLabel, Item existing, ItemAction action) {
         JTextField name = new JTextField(existing == null ? "" : existing.getName());
         JSpinner quantity = new JSpinner(new SpinnerNumberModel(
@@ -431,11 +418,12 @@ public class MapGUI extends JPanel {
         form.add(new JLabel("Description:"));
         form.add(description);
 
-        Object[] options = {confirmLabel, "Cancel"};
+        Object[] options = { confirmLabel, "Cancel" };
         while (true) {
             int choice = JOptionPane.showOptionDialog(this, form, title, JOptionPane.DEFAULT_OPTION,
                     JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
-            if (choice != 0) return false;
+            if (choice != 0)
+                return false;
             try {
                 action.apply(new Item(name.getText(), spinnerValue(quantity), description.getText()));
                 return true;
@@ -460,7 +448,8 @@ public class MapGUI extends JPanel {
         chooser.setDialogTitle("Save Map");
         chooser.setFileFilter(new FileNameExtensionFilter("Map files (*.txt)", "txt"));
         chooser.setSelectedFile(new File(directory, "my-map.txt"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return false;
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
+            return false;
 
         File chosen = chooser.getSelectedFile().getAbsoluteFile();
         if (!chosen.getName().toLowerCase().endsWith(".txt")) {
@@ -468,9 +457,10 @@ public class MapGUI extends JPanel {
         }
         Path file = chosen.toPath();
         if (Files.exists(file) && JOptionPane.showConfirmDialog(this, "Overwrite existing file?",
-                "Confirm Save", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return false;
+                "Confirm Save", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
+            return false;
         try {
-            MapFileIO.save(file, rooms);
+            MapFileIO.save(file, roomManager.getMap());
         } catch (IOException ex) {
             error("Export failed: " + ex.getMessage());
             return false;
@@ -481,16 +471,19 @@ public class MapGUI extends JPanel {
         return true;
     }
 
-    /** @return true if a map was loaded; false if cancelled or the file was not a valid map */
+    /**
+     * @return true if a map was loaded; false if cancelled or the file was not a
+     *         valid map
+     */
     private boolean loadMapFromChooser() {
         JFileChooser chooser = new JFileChooser(new File(MapFileIO.FOLDER).getAbsoluteFile());
         chooser.setDialogTitle("Load Map");
         chooser.setFileFilter(new FileNameExtensionFilter("Map files (*.txt)", "txt"));
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return false;
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION)
+            return false;
         try {
-            List<RoomView> loaded = MapFileIO.load(chooser.getSelectedFile().toPath());
-            rooms.clear();
-            rooms.addAll(loaded);
+            Map loaded = MapFileIO.load(chooser.getSelectedFile().toPath());
+            roomManager = new RoomManager(loaded);
             selected = null;
             dirty = false;
             refreshAll();
@@ -503,35 +496,42 @@ public class MapGUI extends JPanel {
     }
 
     private void openDifferentMap() {
-        if (!resolveUnsavedChanges()) return;
+        if (!resolveUnsavedChanges())
+            return;
         loadMapFromChooser();
     }
 
     private void closeMap() {
-        if (resolveUnsavedChanges()) onClose.run();
+        if (resolveUnsavedChanges())
+            onClose.run();
     }
 
     /**
-     * If there are unsaved changes, lets the user export, or continue (which writes an
+     * If there are unsaved changes, lets the user export, or continue (which writes
+     * an
      * autosave file), or cancel.
+     * 
      * @return true if it is safe to leave the current map
      */
     private boolean resolveUnsavedChanges() {
-        if (!dirty) return true;
-        Object[] options = {"Save Map", "Don't Save", "Cancel"};
+        if (!dirty)
+            return true;
+        Object[] options = { "Save Map", "Don't Save", "Cancel" };
         int choice = JOptionPane.showOptionDialog(this,
                 "This map has unsaved changes.\n\"Don't Save\" keeps a copy in "
                         + MapFileIO.FOLDER + "/" + MapFileIO.AUTOSAVE_FILE + ".",
                 "Unsaved Changes", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE,
                 null, options, options[0]);
-        if (choice == 0) return exportMap(); // "Save Map"
-        if (choice == 1) return autosave();
+        if (choice == 0)
+            return exportMap(); // "Save Map"
+        if (choice == 1)
+            return autosave();
         return false;
     }
 
     private boolean autosave() {
         try {
-            MapFileIO.save(Paths.get(MapFileIO.FOLDER, MapFileIO.AUTOSAVE_FILE), rooms);
+            MapFileIO.save(Paths.get(MapFileIO.FOLDER, MapFileIO.AUTOSAVE_FILE), roomManager.getMap());
         } catch (IOException ex) {
             error("Autosave failed: " + ex.getMessage());
             return false;
@@ -550,7 +550,10 @@ public class MapGUI extends JPanel {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Reads a spinner, committing any text the user typed but has not confirmed yet. */
+    /**
+     * Reads a spinner, committing any text the user typed but has not confirmed
+     * yet.
+     */
     private static int spinnerValue(JSpinner spinner) {
         try {
             spinner.commitEdit();
@@ -561,7 +564,8 @@ public class MapGUI extends JPanel {
     }
 
     private static String fit(String text, FontMetrics fm, int maxWidth) {
-        if (fm.stringWidth(text) <= maxWidth) return text;
+        if (fm.stringWidth(text) <= maxWidth)
+            return text;
         String shortened = text;
         while (shortened.length() > 1 && fm.stringWidth(shortened + "...") > maxWidth) {
             shortened = shortened.substring(0, shortened.length() - 1);
@@ -573,22 +577,25 @@ public class MapGUI extends JPanel {
     // The map itself
     // ======================================================================
 
-    /** Draws the rooms as rectangles; click to select, drag to move (when editing is allowed). */
+    /**
+     * Draws the rooms as rectangles; click to select, drag to move (when editing is
+     * allowed).
+     */
     private class MapCanvas extends JPanel {
         private static final long serialVersionUID = 1L;
-        private RoomView dragging;
+        private Room dragging;
         private int offsetX;
         private int offsetY;
         private boolean moved;
 
         MapCanvas() {
-            setPreferredSize(new Dimension(RoomView.MAP_WIDTH, RoomView.MAP_HEIGHT));
+            setPreferredSize(new Dimension(Map.WIDTH, Map.HEIGHT));
             setBackground(new Color(245, 245, 240));
             setBorder(BorderFactory.createLineBorder(Color.GRAY));
             MouseAdapter mouse = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {
-                    RoomView hit = roomAt(e.getX(), e.getY());
+                    Room hit = roomManager.getMap().roomAt(e.getX(), e.getY());
                     select(hit); // clicking empty space deselects
                     if (hit != null && canEdit) {
                         dragging = hit;
@@ -600,7 +607,8 @@ public class MapGUI extends JPanel {
 
                 @Override
                 public void mouseDragged(MouseEvent e) {
-                    if (dragging == null) return;
+                    if (dragging == null)
+                        return;
                     dragging.moveTo(e.getX() - offsetX, e.getY() - offsetY);
                     moved = true;
                     repaint();
@@ -608,7 +616,8 @@ public class MapGUI extends JPanel {
 
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (dragging != null && moved) changed();
+                    if (dragging != null && moved)
+                        changed();
                     dragging = null;
                     moved = false;
                 }
@@ -625,34 +634,34 @@ public class MapGUI extends JPanel {
             Font normal = getFont();
             Font bold = normal.deriveFont(Font.BOLD);
 
-            if (rooms.isEmpty()) {
+            if (roomManager.getMap().getRoomCount() == 0) {
                 g2.setColor(Color.GRAY);
                 g2.drawString("No rooms on this map yet.", 20, 30);
             }
-            for (RoomView room : rooms) {
+            for (Room room : roomManager.getMap().getRooms()) {
                 boolean isSelected = room == selected;
                 int x = room.getX();
                 int y = room.getY();
                 g2.setColor(isSelected ? SELECTED_FILL : Color.WHITE);
-                g2.fillRoundRect(x, y, RoomView.WIDTH, RoomView.HEIGHT, 12, 12);
+                g2.fillRoundRect(x, y, Room.WIDTH, Room.HEIGHT, 12, 12);
                 g2.setColor(isSelected ? SELECTED_BORDER : Color.DARK_GRAY);
                 g2.setStroke(new BasicStroke(isSelected ? 3f : 1.5f));
-                g2.drawRoundRect(x, y, RoomView.WIDTH, RoomView.HEIGHT, 12, 12);
+                g2.drawRoundRect(x, y, Room.WIDTH, Room.HEIGHT, 12, 12);
 
                 g2.setColor(Color.BLACK);
                 g2.setFont(bold);
                 drawCentered(g2, room.getName(), x, y + 30);
                 g2.setFont(normal);
                 drawCentered(g2, "Room " + room.getNumber(), x, y + 52);
-                drawCentered(g2, "Items: " + room.totalQuantity() + "/" + room.getItemCapacity(), x, y + 72);
+                drawCentered(g2, "Items: " + room.getTotalQuantity() + "/" + room.getItemCapacity(), x, y + 72);
             }
             g2.dispose();
         }
 
         private void drawCentered(Graphics2D g2, String text, int roomX, int baselineY) {
             FontMetrics fm = g2.getFontMetrics();
-            String shown = fit(text, fm, RoomView.WIDTH - 12);
-            g2.drawString(shown, roomX + (RoomView.WIDTH - fm.stringWidth(shown)) / 2, baselineY);
+            String shown = fit(text, fm, Room.WIDTH - 12);
+            g2.drawString(shown, roomX + (Room.WIDTH - fm.stringWidth(shown)) / 2, baselineY);
         }
     }
 }
