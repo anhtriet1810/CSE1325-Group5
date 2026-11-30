@@ -18,8 +18,11 @@ public final class MapFileIO {
     public static final String FOLDER = "Saved Maps";
     public static final String AUTOSAVE_FILE = "autosave.txt";
 
+    // V1: rooms and item names only. V2: adds room positions, quantities and
+    // descriptions. V3: adds supply requests. Older versions can still be loaded.
     private static final String HEADER_V1 = "ROOM_MAP_V1";
     private static final String HEADER_V2 = "ROOM_MAP_V2";
+    private static final String HEADER_V3 = "ROOM_MAP_V3";
 
     private MapFileIO() {
     }
@@ -35,7 +38,7 @@ public final class MapFileIO {
         Path temp = absolute.resolveSibling(absolute.getFileName() + ".tmp");
         try {
             try (BufferedWriter writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-                writer.write(HEADER_V2);
+                writer.write(HEADER_V3);
                 writer.newLine();
                 for (Room room : map.getRooms()) {
                     writer.write("ROOM\t" + encode(room.getName()) + "\t" + room.getNumber() + "\t"
@@ -47,6 +50,13 @@ public final class MapFileIO {
                                 + "\t" + encode(item.getDescription()));
                         writer.newLine();
                     }
+                }
+                for (SupplyRequest request : map.getRequests()) {
+                    writer.write("REQUEST\t" + request.getId() + "\t" + encode(request.getRequestedBy()) + "\t"
+                            + request.getRoomNumber() + "\t" + encode(request.getItemName()) + "\t"
+                            + request.getQuantity() + "\t" + encode(request.getReason()) + "\t"
+                            + request.getStatus().name());
+                    writer.newLine();
                 }
             }
             Files.move(temp, absolute, StandardCopyOption.REPLACE_EXISTING);
@@ -61,10 +71,17 @@ public final class MapFileIO {
         RoomManager manager = new RoomManager(map);
         try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             String header = reader.readLine();
-            boolean v2 = HEADER_V2.equals(header);
-            if (!v2 && !HEADER_V1.equals(header)) {
+            int version;
+            if (HEADER_V3.equals(header)) {
+                version = 3;
+            } else if (HEADER_V2.equals(header)) {
+                version = 2;
+            } else if (HEADER_V1.equals(header)) {
+                version = 1;
+            } else {
                 throw new IOException("Missing or unknown map header.");
             }
+            boolean v2 = version >= 2; // V2 and V3 store rooms and items the same way
             Room current = null;
             int lineNumber = 1;
             String line;
@@ -78,6 +95,9 @@ public final class MapFileIO {
                         current = parseRoom(parts, v2, manager);
                     } else if (parts[0].equals("ITEM") && current != null) {
                         current.addItem(parseItem(parts, v2));
+                    } else if (parts[0].equals("REQUEST") && version >= 3) {
+                        manager.placeRequest(parseRequest(parts));
+                        current = null; // requests come after all rooms and items
                     } else {
                         throw new IllegalArgumentException("Unexpected entry.");
                     }
@@ -119,6 +139,19 @@ public final class MapFileIO {
         int quantity = v2 ? Integer.parseInt(p[2]) : 1;
         String description = v2 ? decode(p[3]) : "";
         return new Item(decode(p[1]), quantity, description);
+    }
+
+    // A request may name a room that was removed later, so the room is not checked here.
+    private static SupplyRequest parseRequest(String[] p) {
+        if (p.length != 8) throw new IllegalArgumentException("Wrong number of fields for a request.");
+        RequestStatus status;
+        try {
+            status = RequestStatus.valueOf(p[7]);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Unknown request status \"" + p[7] + "\".");
+        }
+        return new SupplyRequest(Integer.parseInt(p[1]), decode(p[2]), Integer.parseInt(p[3]),
+                decode(p[4]), Integer.parseInt(p[5]), decode(p[6]), status);
     }
 
     private static String encode(String s) {

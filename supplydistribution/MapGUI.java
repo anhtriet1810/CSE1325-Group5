@@ -43,6 +43,7 @@ public class MapGUI extends JPanel {
         void apply(Item item);
     }
 
+    private final User user;
     private final AccessLevel role;
     private final boolean canEdit;
     private final Runnable onClose;
@@ -65,17 +66,19 @@ public class MapGUI extends JPanel {
     private JButton editItemButton;
     private JButton deleteItemButton;
     private JButton moveItemButton;
+    private JButton requestButton;
 
     /**
-     * @param role         "Student", "Faculty" or "Admin"
+     * @param user         the logged-in user; their role decides what they can change
      * @param loadExisting true = ask for a map file right away; false = start a new
      *                     map
      * @param onClose      run when the user closes the map (or cancels the initial
      *                     load)
      */
-    public MapGUI(AccessLevel role, boolean loadExisting, Runnable onClose) {
+    public MapGUI(User user, boolean loadExisting, Runnable onClose) {
         super(new BorderLayout(8, 8));
-        this.role = role;
+        this.user = user;
+        this.role = user.getRole();
         this.canEdit = !AccessLevel.STUDENT.equals(role);
         this.onClose = onClose != null ? onClose : () -> {
         };
@@ -148,6 +151,10 @@ public class MapGUI extends JPanel {
         editItemButton.addActionListener(e -> editItem());
         deleteItemButton.addActionListener(e -> deleteItem());
         moveItemButton.addActionListener(e -> moveItem());
+        requestButton = new JButton("Request Supplies");
+        JButton viewRequestsButton = new JButton("View Requests");
+        requestButton.addActionListener(e -> requestSupplies());
+        viewRequestsButton.addActionListener(e -> viewRequests());
 
         itemList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         itemList.setCellRenderer(new DefaultListCellRenderer() {
@@ -172,11 +179,13 @@ public class MapGUI extends JPanel {
         JScrollPane itemPane = new JScrollPane(itemList);
         itemPane.setBorder(BorderFactory.createTitledBorder("Inventory (hover for description)"));
 
-        JPanel buttons = new JPanel(new GridLayout(2, 2, 6, 6));
+        JPanel buttons = new JPanel(new GridLayout(3, 2, 6, 6));
         buttons.add(newItemButton);
         buttons.add(editItemButton);
         buttons.add(deleteItemButton);
         buttons.add(moveItemButton);
+        buttons.add(requestButton);
+        buttons.add(viewRequestsButton);
 
         side.add(detailsPane, BorderLayout.NORTH);
         side.add(itemPane, BorderLayout.CENTER);
@@ -235,11 +244,13 @@ public class MapGUI extends JPanel {
         editItemButton.setEnabled(canEdit && hasItem);
         deleteItemButton.setEnabled(canEdit && hasItem);
         moveItemButton.setEnabled(canEdit && hasItem && roomManager.getMap().getRoomCount() > 1);
+        requestButton.setEnabled(hasRoom); // every role can request supplies
     }
 
     private void updateStatus() {
         status.setText("Access level: " + role + (canEdit ? "" : " (view only)")
                 + "   |   Rooms: " + roomManager.getMap().getRoomCount() + "/" + Map.MAX_ROOMS
+                + "   |   Pending requests: " + roomManager.getMap().getPendingRequestCount()
                 + (dirty ? "   |   Unsaved changes" : ""));
     }
 
@@ -274,8 +285,10 @@ public class MapGUI extends JPanel {
         if (selected == null)
             return;
         int count = selected.getItems().size();
+        int pending = roomManager.countPendingRequests(selected);
         String message = "Remove room " + selected + "?"
-                + (count > 0 ? "\nIts " + count + " item type(s) will be deleted too." : "");
+                + (count > 0 ? "\nIts " + count + " item type(s) will be deleted too." : "")
+                + (pending > 0 ? "\nIts " + pending + " pending supply request(s) will be denied." : "");
         if (JOptionPane.showConfirmDialog(this, message, "Confirm Remove Room",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
             return;
@@ -431,6 +444,116 @@ public class MapGUI extends JPanel {
                 error(ex.getMessage());
             }
         }
+    }
+
+    // ======================================================================
+    // Supply requests
+    // ======================================================================
+
+    /** Any role: asks for supplies to be delivered to the selected room. */
+    private void requestSupplies() {
+        Room room = selected;
+        if (room == null) return;
+        JTextField itemName = new JTextField();
+        JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, 1, Item.MAX_QUANTITY, 1));
+        JTextField reason = new JTextField();
+        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
+        form.add(new JLabel("For Room:"));
+        form.add(new JLabel(room.toString()));
+        form.add(new JLabel("Item Requested:"));
+        form.add(itemName);
+        form.add(new JLabel("Quantity:"));
+        form.add(quantity);
+        form.add(new JLabel("Reason (optional):"));
+        form.add(reason);
+
+        Object[] options = {"Submit Request", "Cancel"};
+        while (true) {
+            int choice = JOptionPane.showOptionDialog(this, form, "Request Supplies", JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
+            if (choice != 0) return;
+            try {
+                SupplyRequest request = roomManager.submitRequest(user.getUsername(), room.getNumber(),
+                        itemName.getText(), spinnerValue(quantity), reason.getText());
+                changed();
+                JOptionPane.showMessageDialog(this, "Request #" + request.getId() + " submitted.\n"
+                        + "Faculty or Admin can fulfill it from View Requests.\n"
+                        + "Save the map to keep it.");
+                return;
+            } catch (IllegalArgumentException ex) {
+                error(ex.getMessage());
+            }
+        }
+    }
+
+    /** Lists every request. Faculty and Admin can also fulfill or deny the selected one. */
+    private void viewRequests() {
+        if (roomManager.getMap().getRequests().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "There are no supply requests on this map yet.");
+            return;
+        }
+        DefaultListModel<SupplyRequest> model = new DefaultListModel<>();
+        JList<SupplyRequest> list = new JList<>(model);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane pane = new JScrollPane(list);
+        pane.setPreferredSize(new Dimension(560, 220));
+        Object[] options = canEdit ? new Object[] {"Fulfill", "Deny", "Close"} : new Object[] {"Close"};
+
+        while (true) {
+            int keep = list.getSelectedIndex();
+            model.clear();
+            for (SupplyRequest request : roomManager.getMap().getRequests()) model.addElement(request);
+            if (keep >= 0) list.setSelectedIndex(keep);
+
+            int choice = JOptionPane.showOptionDialog(this, pane, "Supply Requests", JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.PLAIN_MESSAGE, null, options, options[options.length - 1]);
+            if (!canEdit || choice < 0 || choice == 2) return; // Close, or the window was closed
+            SupplyRequest request = list.getSelectedValue();
+            if (request == null) {
+                error("Select a request first.");
+                continue;
+            }
+            try {
+                if (choice == 0) {
+                    fulfillRequest(request);
+                } else {
+                    denyRequest(request);
+                }
+            } catch (IllegalArgumentException ex) {
+                error(ex.getMessage());
+            }
+        }
+    }
+
+    /** Lets the user pick a room that has the stock, then RoomManager moves it. */
+    private void fulfillRequest(SupplyRequest request) {
+        List<Room> sources = roomManager.findSourceRooms(request);
+        if (sources.isEmpty()) {
+            error("No other room has " + request.getQuantity() + " \"" + request.getItemName() + "\".\n"
+                    + "Add the stock to a room first, or deny the request.");
+            return;
+        }
+        String[] labels = new String[sources.size()];
+        for (int i = 0; i < labels.length; i++) {
+            Room room = sources.get(i);
+            labels[i] = room + "  (has " + room.findItem(request.getItemName()).getQuantity() + ")";
+        }
+        JComboBox<String> from = new JComboBox<>(labels);
+        JPanel form = new JPanel(new GridLayout(2, 1, 8, 8));
+        form.add(new JLabel("Take " + request.getQuantity() + " x " + request.getItemName()
+                + " for room " + request.getRoomNumber() + " from:"));
+        form.add(from);
+        if (JOptionPane.showConfirmDialog(this, form, "Fulfill Request #" + request.getId(),
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        roomManager.fulfillRequest(request, sources.get(from.getSelectedIndex()));
+        changed();
+    }
+
+    private void denyRequest(SupplyRequest request) {
+        if (JOptionPane.showConfirmDialog(this, "Deny request #" + request.getId() + "?", "Confirm Deny",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        roomManager.denyRequest(request);
+        changed();
     }
 
     // ======================================================================

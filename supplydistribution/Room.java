@@ -91,6 +91,14 @@ public class Room {
         return itemCapacity - getTotalQuantity();
     }
 
+    /** Returns the item with this name (ignoring case), or null if the room has none. */
+    public Item findItem(String itemName) {
+        for (Item item : getItems()) {
+            if (item.getName().equalsIgnoreCase(itemName)) return item;
+        }
+        return null;
+    }
+
     /**
      * Adds an item. If the room already has an item with that name (ignoring
      * case), the quantities are combined.

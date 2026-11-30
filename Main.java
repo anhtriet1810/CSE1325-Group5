@@ -25,6 +25,13 @@ public class Main {
         roomMgr.moveItem(lab, 0, storage, 5);
         System.out.println("Lab items after transfer: " + lab.getTotalQuantity());
         System.out.println("Storage items after transfer: " + storage.getTotalQuantity());
+
+        SupplyRequest request = roomMgr.submitRequest("demo", 102, "Rolling Chair", 3, "New staff");
+        System.out.println("Submitted: " + request);
+        roomMgr.fulfillRequest(request, lab);
+        System.out.println("Fulfilled: " + request);
+        System.out.println("Lab / Storage after fulfilling: " + lab.getTotalQuantity()
+                + " / " + storage.getTotalQuantity());
         System.out.println(roomMgr.getMap());
     }
 }

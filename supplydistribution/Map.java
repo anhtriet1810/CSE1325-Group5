@@ -7,9 +7,10 @@ import java.util.List;
 /// backend file
 
 /**
- * The building map: a fixed-size area holding up to MAX_ROOMS rooms.
- * Only RoomManager adds or removes rooms (those methods are package-private),
- * so the map-wide rules in RoomManager cannot be skipped.
+ * The building map: a fixed-size area holding up to MAX_ROOMS rooms, plus the
+ * supply requests made for those rooms.
+ * Only RoomManager adds or removes rooms and requests (those methods are
+ * package-private), so the map-wide rules in RoomManager cannot be skipped.
  */
 public class Map {
     // size of the map area, in pixels
@@ -18,6 +19,7 @@ public class Map {
     public static final int MAX_ROOMS = 16;
 
     private final List<Room> rooms = new ArrayList<>();
+    private final List<SupplyRequest> requests = new ArrayList<>();
 
     /** Read-only list of the rooms, in the order they are drawn. */
     public List<Room> getRooms() {
@@ -44,7 +46,28 @@ public class Map {
         return null;
     }
 
-    // package-private: only RoomManager changes the room list
+    /** Read-only list of the supply requests, oldest first. */
+    public List<SupplyRequest> getRequests() {
+        return Collections.unmodifiableList(requests);
+    }
+
+    /** Returns the request with this number, or null if there is none. */
+    public SupplyRequest findRequest(int id) {
+        for (SupplyRequest request : requests) {
+            if (request.getId() == id) return request;
+        }
+        return null;
+    }
+
+    public int getPendingRequestCount() {
+        int count = 0;
+        for (SupplyRequest request : requests) {
+            if (request.isPending()) count++;
+        }
+        return count;
+    }
+
+    // package-private: only RoomManager changes the room and request lists
     void addRoom(Room room) {
         rooms.add(room);
     }
@@ -53,8 +76,13 @@ public class Map {
         rooms.remove(room);
     }
 
+    void addRequest(SupplyRequest request) {
+        requests.add(request);
+    }
+
     @Override
     public String toString() {
-        return "Map [" + WIDTH + "x" + HEIGHT + "] Rooms: " + rooms.size() + "/" + MAX_ROOMS;
+        return "Map [" + WIDTH + "x" + HEIGHT + "] Rooms: " + rooms.size() + "/" + MAX_ROOMS
+                + " Requests: " + requests.size() + " (" + getPendingRequestCount() + " pending)";
     }
 }
