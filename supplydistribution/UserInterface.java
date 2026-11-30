@@ -1,4 +1,5 @@
 package supplydistribution;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.Arrays;
@@ -12,11 +13,12 @@ public class UserInterface extends JFrame {
 
     // ---- constants -------------------------------------------------------
 
-    //replaces with AccessLevel.java
+    // replaces with AccessLevel.java
     // private static final String ROLE_STUDENT = "Student";
     // private static final String ROLE_FACULTY = "Faculty";
     // private static final String ROLE_ADMIN = "Admin";
-    // private static final String[] ROLES = {ROLE_STUDENT, ROLE_FACULTY, ROLE_ADMIN};
+    // private static final String[] ROLES = {ROLE_STUDENT, ROLE_FACULTY,
+    // ROLE_ADMIN};
 
     private static final String CARD_LOGIN = "login";
     private static final String CARD_MENU = "menu";
@@ -29,10 +31,12 @@ public class UserInterface extends JFrame {
     // ---- state -----------------------------------------------------------
     private final CardLayout cards = new CardLayout();
     private final JPanel screens = new JPanel(cards);
-    // Fully qualified because the project has its own Map class (see Software Design).
-    private final java.util.Map<String, User> accounts = new java.util.HashMap<>(); //hash map format: (String Name, User user)
-    private User currentUser;   // null when nobody is logged in
-    private JPanel activeMap;   // null when no map is open
+    // Fully qualified because the project has its own Map class (see Software
+    // Design).
+    private final java.util.Map<String, User> accounts = new java.util.HashMap<>(); // hash map format: (String Name,
+                                                                                    // User user)
+    private User currentUser; // null when nobody is logged in
+    private JPanel activeMap; // null when no map is open
 
     // ---- login screen widgets ---------------------------------------------
     private JComboBox<AccessLevel> accountType;
@@ -83,7 +87,7 @@ public class UserInterface extends JFrame {
         outer.add(fields, BorderLayout.CENTER);
 
         JLabel info = new JLabel("<html><center>Log in, or choose Create Account if you are new.<br>"
-                + "Prototype: accounts only last until the program is closed.</center></html>",
+                + "Note: accounts are kept only while the program is running.</center></html>",
                 SwingConstants.CENTER);
         info.setBorder(BorderFactory.createTitledBorder("Information"));
         outer.add(info, BorderLayout.SOUTH);
@@ -116,7 +120,7 @@ public class UserInterface extends JFrame {
         buttons.add(logoutButton);
         outer.add(buttons, BorderLayout.CENTER);
 
-        JLabel footer = new JLabel("Group 5 | Room Supply Distribution System | GUI Prototype v1.1",
+        JLabel footer = new JLabel("Group 5 | Room Supply Distribution System | Version 2.1",
                 SwingConstants.CENTER);
         footer.setBorder(BorderFactory.createTitledBorder("Information"));
         outer.add(footer, BorderLayout.SOUTH);
@@ -131,7 +135,10 @@ public class UserInterface extends JFrame {
     // Navigation helpers
     // ======================================================================
 
-    /** Shows a card, resizes the window for it, and sets the Enter-key default button. */
+    /**
+     * Shows a card, resizes the window for it, and sets the Enter-key default
+     * button.
+     */
     private void showScreen(String card, Dimension size) {
         cards.show(screens, card);
         setSize(size);
@@ -146,7 +153,10 @@ public class UserInterface extends JFrame {
         JOptionPane.showMessageDialog(this, message, title, type);
     }
 
-    /** Which roles may start a brand-new map. Change this rule if the team decides differently. */
+    /**
+     * Which roles may start a brand-new map. Change this rule if the team decides
+     * differently.
+     */
     private boolean canCreateMap(AccessLevel role) {
         return !AccessLevel.STUDENT.equals(role);
     }
@@ -171,11 +181,13 @@ public class UserInterface extends JFrame {
         form.add(role);
 
         try {
-            // Keep re-showing the form (with the username kept) until the input is valid or cancelled.
+            // Keep re-showing the form (with the username kept) until the input is valid or
+            // cancelled.
             while (true) {
                 int result = JOptionPane.showConfirmDialog(this, form, "Create Account",
                         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-                if (result != JOptionPane.OK_OPTION) return;
+                if (result != JOptionPane.OK_OPTION)
+                    return;
 
                 String newName = name.getText().trim();
                 AccessLevel newRole = (AccessLevel) role.getSelectedItem();
@@ -207,14 +219,20 @@ public class UserInterface extends JFrame {
         }
     }
 
-    /** Returns a message describing the first problem found, or null if the input is valid. */
+    /**
+     * Returns a message describing the first problem found, or null if the input is
+     * valid.
+     */
     private String validateNewAccount(String username, char[] password, char[] confirm) {
-        if (username.isEmpty()) return "Enter a username.";
-        if (accounts.containsKey(username)) return "That username is already taken.";
+        if (username.isEmpty())
+            return "Enter a username.";
+        if (accounts.containsKey(username))
+            return "That username is already taken.";
         if (password.length < MIN_PASSWORD_LENGTH) {
             return "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.";
         }
-        if (!Arrays.equals(password, confirm)) return "The passwords do not match.";
+        if (!Arrays.equals(password, confirm))
+            return "The passwords do not match.";
         return null;
     }
 
@@ -261,7 +279,8 @@ public class UserInterface extends JFrame {
     // ======================================================================
 
     private void openMap(boolean loadExisting) {
-        if (currentUser == null) return;
+        if (currentUser == null)
+            return;
         removeActiveMap(); // never leave an old map behind
         // invokeLater: MapGUI may call onClose from its constructor (e.g. the user
         // cancels the file chooser), which must not run before activeMap is set.
@@ -271,7 +290,10 @@ public class UserInterface extends JFrame {
         showScreen(CARD_MAP, MAP_SIZE);
     }
 
-    /** Called by MapGUI's "Close Map": discards the map screen and returns to the menu. */
+    /**
+     * Called by MapGUI's "Close Map": discards the map screen and returns to the
+     * menu.
+     */
     private void closeMap() {
         removeActiveMap();
         showScreen(currentUser != null ? CARD_MENU : CARD_LOGIN, SMALL_SIZE);
@@ -286,7 +308,7 @@ public class UserInterface extends JFrame {
         }
     }
 
-    //this makes the GUI appear, use it in Main.java
+    // this makes the GUI appear, use it in Main.java
     public static void UserInterfaceAppears() {
         SwingUtilities.invokeLater(() -> new UserInterface().setVisible(true));
     }
