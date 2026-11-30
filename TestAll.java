@@ -1,8 +1,16 @@
 import supplydistribution.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Backend test suite for Group 5 — Room Supply Distribution System
- * Tests Item, Room, Map, RoomManager, ItemManager, MapFileIO
+ * Backend test suite for Group 5 - Room Supply Distribution System.
+ * Tests the logic classes the GUI calls: Item, ItemManager, Room, Map,
+ * RoomManager, SupplyRequest and User. Map files are tested in TestFileIO.
+ *
+ * Compile and run from the project folder:
+ *   javac -d out Main.java TestAll.java supplydistribution/*.java
+ *   java -cp out TestAll
  */
 public class TestAll {
 
@@ -19,241 +27,405 @@ public class TestAll {
         }
     }
 
+    /** Runs the action and checks that it is rejected with a message starting with expectedStart. */
+    static void expectError(String testName, Runnable action, String expectedStart) {
+        try {
+            action.run();
+            check(testName + " (no error was thrown)", false);
+        } catch (IllegalArgumentException e) {
+            boolean ok = e.getMessage() != null && e.getMessage().startsWith(expectedStart);
+            check(testName + (ok ? "" : " (message was: " + e.getMessage() + ")"), ok);
+        }
+    }
+
+    static int quantityOf(Room room, String itemName) {
+        Item item = room.findItem(itemName);
+        return item == null ? 0 : item.getQuantity();
+    }
+
     public static void main(String[] args) {
+        testItem();
+        testItemManager();
+        testRoom();
+        testRoomItems();
+        testMap();
+        testAddRoom();
+        testEditAndRemoveRoom();
+        testMoveItem();
+        testSupplyRequests();
+        testUser();
+        testIntegration();
 
-        // ================================================================
-        System.out.println("\n=== Item Tests ===");
-
-        Item chair = new Item("Chair", 10, "Office chair");
-        check("getName returns correct value", chair.getName().equals("Chair"));
-        check("getQuantity returns correct value", chair.getQuantity() == 10);
-        check("getDescription returns correct value", chair.getDescription().equals("Office chair"));
-        check("toString includes name", chair.toString().contains("Chair"));
-
-        // Edge: null name defaults to Unnamed
-        Item nullName = new Item(null, 5, "desc");
-        check("null name defaults to Unnamed", nullName.getName().equals("Unnamed"));
-
-        // Edge: empty name defaults to Unnamed
-        Item emptyName = new Item("", 5, "desc");
-        check("empty name defaults to Unnamed", emptyName.getName().equals("Unnamed"));
-
-        // Edge: name too long defaults to Unnamed
-        String longName = "A".repeat(61);
-        Item longNameItem = new Item(longName, 5, "desc");
-        check("name over 60 chars defaults to Unnamed", longNameItem.getName().equals("Unnamed"));
-
-        // Edge: negative quantity defaults to 0
-        Item negQty = new Item("Table", -5, "desc");
-        check("negative quantity defaults to 0", negQty.getQuantity() == 0);
-
-        // Edge: quantity over MAX defaults to MAX
-        Item maxQty = new Item("Table", 2_000_000, "desc");
-        check("quantity over MAX defaults to MAX", maxQty.getQuantity() == Item.MAX_QUANTITY);
-
-        // Edge: null description defaults to "No description"
-        Item nullDesc = new Item("Pen", 1, null);
-        check("null description defaults to No description", nullDesc.getDescription().equals("No description"));
-
-        // withQuantity returns copy with new qty
-        Item copy = chair.withQuantity(3);
-        check("withQuantity returns new item with correct qty", copy.getQuantity() == 3);
-        check("withQuantity original unchanged", chair.getQuantity() == 10);
-
-        // equals
-        Item chair2 = new Item("Chair", 10, "Office chair");
-        check("equals same item returns true", chair.equals(chair2));
-        check("equals different item returns false", !chair.equals(nullName));
-
-        // ================================================================
-        System.out.println("\n=== ItemManager Tests ===");
-
-        ItemManager im = new ItemManager();
-        Item desk = im.createItem("Desk", 5, "Wooden desk");
-        check("createItem returns item (not null)", desk != null);
-        check("createItem correct name", desk.getName().equals("Desk"));
-
-        im.addItem(desk);
-        check("addItem adds to list", im.getItems().size() == 1);
-
-        // Add same name again — quantities should merge
-        Item desk2 = new Item("desk", 3, "another desk"); // lowercase name
-        im.addItem(desk2);
-        check("addItem merges duplicate name (case-insensitive)", im.getItems().size() == 1);
-        check("merged quantity is correct", im.getItems().get(0).getQuantity() == 8);
-
-        // deleteItem
-        Item pen = new Item("Pen", 2, "Blue pen");
-        im.addItem(pen);
-        check("addItem adds new item", im.getItems().size() == 2);
-        im.deleteItem(pen);
-        check("deleteItem removes item", im.getItems().size() == 1);
-
-        // deleteItem non-existent (should just print error, not crash)
-        im.deleteItem(pen); // already removed
-        check("deleteItem non-existent does not crash", true);
-
-        // ================================================================
-        System.out.println("\n=== Room Tests ===");
-
-        Room lab = new Room(101, "Lab", "Lab", 25, 20, 10, 20);
-        check("getRoomNumber correct", lab.getRoomNumber() == 101);
-        check("getName correct", lab.getName().equals("Lab"));
-        check("getItemCap correct", lab.getItemCap() == 20);
-        check("getCurrentItemCount starts at 0", lab.getCurrentItemCount() == 0);
-
-        Item chairs = new Item("Chair", 5, "rolling");
-        lab.addItem(chairs);
-        check("addItem increases count", lab.getCurrentItemCount() == 5);
-
-        // Add same item again — should merge
-        Item moreChairs = new Item("Chair", 3, "rolling");
-        lab.addItem(moreChairs);
-        check("addItem merges duplicate items", lab.getCurrentItemCount() == 8);
-        check("item list stays at 1 entry after merge", lab.getItems().size() == 1);
-
-        // Try to exceed item capacity
-        Item tooMany = new Item("Table", 15, "big table");
-        boolean threw = false;
-        try {
-            lab.addItem(tooMany); // 8 + 15 = 23 > 20
-        } catch (IllegalStateException e) {
-            threw = true;
-        }
-        check("addItem throws when capacity exceeded", threw);
-        check("count unchanged after failed add", lab.getCurrentItemCount() == 8);
-
-        // removeItem by object
-        Item chairRef = lab.getItems().get(0);
-        lab.removeItem(chairRef);
-        check("removeItem by object removes it", lab.getItems().size() == 0);
-        check("count is 0 after removal", lab.getCurrentItemCount() == 0);
-
-        // removeItem by name and qty
-        lab.addItem(new Item("Pen", 10, "blue"));
-        Item removed = lab.removeItem("pen", 4); // case-insensitive
-        check("removeItem by name case-insensitive works", removed != null);
-        check("removeItem partial qty leaves remainder", lab.getCurrentItemCount() == 6);
-
-        // removeItem full qty removes entry
-        lab.removeItem("Pen", 6);
-        check("removeItem full qty removes item from list", lab.getItems().size() == 0);
-
-        // removeItem non-existent throws
-        boolean threwNotFound = false;
-        try {
-            lab.removeItem("Ghost", 1);
-        } catch (IllegalArgumentException e) {
-            threwNotFound = true;
-        }
-        check("removeItem non-existent throws IllegalArgumentException", threwNotFound);
-
-        // Negative capacity in constructor throws
-        boolean threwNegCap = false;
-        try {
-            Room bad = new Room(999, "Bad", "Lab", -1, 10, 0, 0);
-        } catch (IllegalArgumentException e) {
-            threwNegCap = true;
-        }
-        check("Room constructor throws on negative capacity", threwNegCap);
-
-        // ================================================================
-        System.out.println("\n=== Map Tests ===");
-
-        Map map = new Map("Campus", 100, 100);
-        check("Map name in toString", map.toString().contains("Campus"));
-        check("Map starts with 0 rooms", map.getRoomList().size() == 0);
-
-        // Invalid map dimensions
-        boolean threwMapSize = false;
-        try {
-            Map small = new Map("Tiny", 5, 5); // below MIN_SIZE of 10
-        } catch (IllegalArgumentException e) {
-            threwMapSize = true;
-        }
-        check("Map throws on dimensions below minimum", threwMapSize);
-
-        // ================================================================
-        System.out.println("\n=== RoomManager Tests ===");
-
-        Map campus = new Map("Campus", 200, 200);
-        RoomManager rm = new RoomManager(campus);
-
-        Room r1 = new Room(101, "Lab", "Lab", 20, 50, 10, 10);
-        Room r2 = new Room(102, "Storage", "Storage", 5, 100, 50, 50);
-        rm.addRoom(r1);
-        rm.addRoom(r2);
-        check("addRoom adds two rooms", campus.getRoomList().size() == 2);
-
-        // Duplicate room number throws
-        boolean threwDupe = false;
-        try {
-            Room r3 = new Room(101, "Duplicate", "Lab", 10, 10, 20, 20);
-            rm.addRoom(r3);
-        } catch (IllegalArgumentException e) {
-            threwDupe = true;
-        }
-        check("addRoom throws on duplicate room number", threwDupe);
-
-        // Room outside map boundaries throws
-        boolean threwBounds = false;
-        try {
-            Room outside = new Room(103, "Outside", "Lab", 10, 10, 300, 300);
-            rm.addRoom(outside);
-        } catch (IllegalArgumentException e) {
-            threwBounds = true;
-        }
-        check("addRoom throws when room is outside map bounds", threwBounds);
-
-        // removeRoom
-        rm.removeRoom(r2);
-        check("removeRoom removes room", campus.getRoomList().size() == 1);
-
-        // moveItem
-        r1.addItem(new Item("Chair", 20, "rolling"));
-        Room r4 = new Room(104, "Office", "Office", 10, 50, 30, 30);
-        rm.addRoom(r4);
-        rm.moveItem(new Item("Chair", 20, "rolling"), 5, r1, r4);
-        check("moveItem reduces source count", r1.getCurrentItemCount() == 15);
-        check("moveItem increases destination count", r4.getCurrentItemCount() == 5);
-
-        // moveItem 0 quantity throws
-        boolean threwZeroMove = false;
-        try {
-            rm.moveItem(new Item("Chair", 20, "rolling"), 0, r1, r4);
-        } catch (IllegalArgumentException e) {
-            threwZeroMove = true;
-        }
-        check("moveItem throws on quantity 0", threwZeroMove);
-
-        // moveItem exceeds destination capacity throws
-        boolean threwDestFull = false;
-        try {
-            rm.moveItem(new Item("Chair", 20, "rolling"), 50, r1, r4); // r4 cap is 50, already has 5
-        } catch (IllegalStateException e) {
-            threwDestFull = true;
-        }
-        check("moveItem throws when destination would overflow", threwDestFull);
-
-        // editRoom
-        rm.editRoom(r1, "New Lab", "Research", 30, 60);
-        check("editRoom updates name", r1.getName().equals("New Lab"));
-        check("editRoom updates type", r1.getType().equals("Research"));
-        check("editRoom updates personCap", r1.getPersonCap() == 30);
-
-        // editRoom capacity smaller than current items throws
-        boolean threwEditCap = false;
-        try {
-            rm.editRoom(r1, "Lab", "Lab", 10, 1); // r1 has 15 items
-        } catch (IllegalArgumentException e) {
-            threwEditCap = true;
-        }
-        check("editRoom throws when new itemCap < current item count", threwEditCap);
-
-        // ================================================================
         System.out.println("\n=== Summary ===");
         System.out.println("Passed: " + passed);
         System.out.println("Failed: " + failed);
         System.out.println("Total:  " + (passed + failed));
+        if (failed > 0) System.exit(1);
+    }
+
+    // ====================================================================
+    static void testItem() {
+        System.out.println("\n=== Item ===");
+        Item chair = new Item("Chair", 10, "Office chair");
+        check("getters return the constructor values",
+                chair.getName().equals("Chair") && chair.getQuantity() == 10
+                        && chair.getDescription().equals("Office chair"));
+        check("toString includes the name", chair.toString().contains("Chair"));
+        check("name is trimmed", new Item("  Pen  ", 1, "").getName().equals("Pen"));
+        check("blank description becomes \"No description\"",
+                new Item("Pen", 1, "   ").getDescription().equals("No description"));
+        check("null description becomes \"No description\"",
+                new Item("Pen", 1, null).getDescription().equals("No description"));
+        check("quantity 0 is allowed", new Item("Pen", 0, "").getQuantity() == 0);
+
+        expectError("null name rejected", () -> new Item(null, 5, "d"), "Name cannot be null or empty.");
+        expectError("blank name rejected", () -> new Item("   ", 5, "d"), "Name cannot be null or empty.");
+        expectError("name over 60 characters rejected",
+                () -> new Item("A".repeat(61), 5, "d"), "Item name must be 60 characters or less.");
+        expectError("negative quantity rejected", () -> new Item("Table", -5, "d"), "Quantity cannot be negative.");
+        expectError("quantity over MAX_QUANTITY rejected",
+                () -> new Item("Table", Item.MAX_QUANTITY + 1, "d"), "Quantity cannot exceed 1000000.");
+        expectError("description over 200 characters rejected",
+                () -> new Item("Table", 1, "x".repeat(201)), "Description must be 200 characters or less.");
+        check("name of exactly 60 characters is allowed", new Item("A".repeat(60), 1, "").getName().length() == 60);
+
+        Item copy = chair.withQuantity(3);
+        check("withQuantity returns a copy with the new quantity", copy.getQuantity() == 3);
+        check("withQuantity leaves the original unchanged", chair.getQuantity() == 10);
+
+        Item same = new Item("Chair", 10, "Office chair");
+        check("equals: same values are equal", chair.equals(same));
+        check("equals: different values are not equal", !chair.equals(copy));
+        check("equal items have the same hashCode", chair.hashCode() == same.hashCode());
+        List<Item> list = new ArrayList<>();
+        list.add(chair);
+        check("ArrayList.contains finds an equal item", list.contains(same));
+    }
+
+    // ====================================================================
+    static void testItemManager() {
+        System.out.println("\n=== ItemManager ===");
+        ItemManager im = new ItemManager();
+        Item desk = im.createItem("Desk", 5, "Wooden desk");
+        check("createItem builds an item but does not add it",
+                desk.getName().equals("Desk") && im.getItems().isEmpty());
+
+        im.addItem(desk);
+        check("addItem adds to the list", im.getItems().size() == 1);
+        im.addItem(new Item("desk", 3, "another desk"));
+        check("addItem merges a duplicate name (ignoring case)", im.getItems().size() == 1);
+        check("merged quantity is 5 + 3 = 8", im.getItems().get(0).getQuantity() == 8);
+        expectError("merging past MAX_QUANTITY is rejected",
+                () -> im.addItem(new Item("Desk", Item.MAX_QUANTITY, "")), "Quantity cannot exceed");
+        check("failed merge left the quantity at 8", im.getItems().get(0).getQuantity() == 8);
+
+        Item pen = new Item("Pen", 2, "Blue pen");
+        im.addItem(pen);
+        im.editItem(pen, "Marker", 4, "Black");
+        check("editItem replaces the item", im.getItems().get(1).getName().equals("Marker")
+                && im.getItems().get(1).getQuantity() == 4);
+        Item marker = im.getItems().get(1);
+        expectError("editItem to a name another item uses is rejected",
+                () -> im.editItem(marker, "DESK", 1, ""), "An item named \"DESK\" already exists");
+
+        im.deleteItem(marker);
+        check("deleteItem removes the item", im.getItems().size() == 1);
+        expectError("deleteItem of an item not in the list is rejected",
+                () -> im.deleteItem(marker), "Item \"Marker\" is not in this room.");
+
+        boolean readOnly = false;
+        try {
+            im.getItems().clear();
+        } catch (UnsupportedOperationException e) {
+            readOnly = true;
+        }
+        check("getItems is read-only", readOnly && im.getItems().size() == 1);
+    }
+
+    // ====================================================================
+    static void testRoom() {
+        System.out.println("\n=== Room (details and position) ===");
+        Room lab = new Room("  Lab  ", 101, 20, 25, 10, 20);
+        check("getters return the constructor values", lab.getNumber() == 101
+                && lab.getItemCapacity() == 20 && lab.getPersonCapacity() == 25
+                && lab.getX() == 10 && lab.getY() == 20);
+        check("room name is trimmed", lab.getName().equals("Lab"));
+        check("toString is \"number - name\"", lab.toString().equals("101 - Lab"));
+
+        expectError("blank room name rejected", () -> new Room("  ", 1, 10, 1, 0, 0), "Room name cannot be empty.");
+        expectError("room name over 40 characters rejected",
+                () -> new Room("R".repeat(41), 1, 10, 1, 0, 0), "Room name must be");
+        expectError("negative room number rejected", () -> new Room("A", -1, 10, 1, 0, 0), "Room number must be");
+        expectError("room number over 99999 rejected", () -> new Room("A", 100_000, 10, 1, 0, 0), "Room number must be");
+        expectError("negative item capacity rejected", () -> new Room("A", 1, -1, 1, 0, 0), "Item capacity must be");
+        expectError("negative person capacity rejected", () -> new Room("A", 1, 10, -1, 0, 0), "Person capacity must be");
+
+        lab.moveTo(3000, -50);
+        check("moveTo keeps the room inside the map",
+                lab.getX() == Map.WIDTH - Room.WIDTH && lab.getY() == 0);
+        check("getBounds matches position and size",
+                lab.getBounds().equals(new java.awt.Rectangle(lab.getX(), lab.getY(), Room.WIDTH, Room.HEIGHT)));
+
+        lab.addItem(new Item("Chair", 15, ""));
+        expectError("item capacity below what is stored is rejected",
+                () -> lab.update("Lab", 101, 10, 25), "Item capacity cannot be less than the 15 units");
+        check("failed update changed nothing", lab.getItemCapacity() == 20);
+    }
+
+    // ====================================================================
+    static void testRoomItems() {
+        System.out.println("\n=== Room (New / Edit / Delete Item) ===");
+        Room lab = new Room("Lab", 101, 20, 5, 0, 0);
+        check("new room is empty", lab.getTotalQuantity() == 0 && lab.getRemainingCapacity() == 20);
+
+        lab.addItem(new Item("Chair", 5, "rolling"));
+        lab.addItem(new Item("chair", 3, "rolling"));
+        check("adding the same name merges (5 + 3 = 8)", lab.getItems().size() == 1 && lab.getTotalQuantity() == 8);
+        check("findItem ignores case", lab.findItem("CHAIR") != null && lab.findItem("Desk") == null);
+
+        expectError("adding more than the free capacity is rejected",
+                () -> lab.addItem(new Item("Table", 15, "")), "Not enough capacity in room 101 (12 units free, 15 needed).");
+        check("failed add changed nothing", lab.getTotalQuantity() == 8 && lab.getItems().size() == 1);
+
+        lab.addItem(new Item("Pen", 10, "blue"));
+        lab.replaceItem(1, new Item("Marker", 12, "black"));
+        check("replaceItem (Edit Item) changes the item", lab.getItems().get(1).getName().equals("Marker")
+                && lab.getTotalQuantity() == 20);
+        expectError("edit over capacity is rejected",
+                () -> lab.replaceItem(1, new Item("Marker", 13, "")), "That quantity exceeds this room's item capacity.");
+        expectError("edit to another item's name is rejected",
+                () -> lab.replaceItem(1, new Item("Chair", 1, "")), "An item named \"Chair\" already exists");
+
+        lab.reduceItem(1, 2);
+        check("reduceItem removes some units", quantityOf(lab, "Marker") == 10);
+        expectError("reduceItem by 0 is rejected", () -> lab.reduceItem(1, 0), "Amount must be between 1 and 10.");
+        expectError("reduceItem by more than stored is rejected", () -> lab.reduceItem(1, 11), "Amount must be between 1 and 10.");
+        lab.reduceItem(1, 10);
+        check("reducing to 0 removes the item", lab.findItem("Marker") == null && lab.getItems().size() == 1);
+
+        lab.removeItem(0);
+        check("removeItem (Delete Item) removes it", lab.getItems().isEmpty() && lab.getTotalQuantity() == 0);
+    }
+
+    // ====================================================================
+    static void testMap() {
+        System.out.println("\n=== Map ===");
+        Map map = new Map();
+        RoomManager rm = new RoomManager(map);
+        check("new map has no rooms or requests", map.getRoomCount() == 0 && map.getRequests().isEmpty());
+        check("size and limits", Map.WIDTH == 720 && Map.HEIGHT == 500 && Map.MAX_ROOMS == 16);
+
+        Room a = rm.addRoom("A", 101, 10, 1);
+        Room b = rm.addRoom("B", 102, 10, 1);
+        check("findRoom finds by number", map.findRoom(102) == b && map.findRoom(999) == null);
+        check("roomAt finds the room under a point", map.roomAt(a.getX() + 5, a.getY() + 5) == a
+                && map.roomAt(Map.WIDTH - 1, Map.HEIGHT - 1) == null);
+        b.moveTo(a.getX(), a.getY());
+        check("roomAt picks the room drawn on top", map.roomAt(a.getX() + 5, a.getY() + 5) == b);
+        check("toString shows the room count", map.toString().contains("Rooms: 2/16"));
+
+        boolean readOnly = false;
+        try {
+            map.getRooms().clear();
+        } catch (UnsupportedOperationException e) {
+            readOnly = true;
+        }
+        check("getRooms is read-only (rooms change only through RoomManager)", readOnly && map.getRoomCount() == 2);
+    }
+
+    // ====================================================================
+    static void testAddRoom() {
+        System.out.println("\n=== RoomManager (Add Room) ===");
+        RoomManager rm = new RoomManager(new Map());
+        check("first suggested number is 101", rm.nextRoomNumber() == 101);
+        Room lab = rm.addRoom("Lab", 101, 50, 20);
+        Room store = rm.addRoom("Storage", 102, 100, 5);
+        check("addRoom adds two rooms", rm.getMap().getRoomCount() == 2);
+        check("rooms are placed in the first free slots",
+                lab.getX() == 15 && lab.getY() == 15 && store.getX() == 190 && store.getY() == 15);
+        check("next suggested number is 103", rm.nextRoomNumber() == 103);
+
+        expectError("duplicate room number rejected",
+                () -> rm.addRoom("Copy", 101, 10, 1), "Room number 101 is already used by \"Lab\".");
+        expectError("invalid input from the form is rejected",
+                () -> rm.addRoom("", 103, 10, 1), "Room name cannot be empty.");
+        check("failed adds changed nothing", rm.getMap().getRoomCount() == 2);
+
+        for (int i = 3; i <= Map.MAX_ROOMS; i++) rm.addRoom("R" + i, 200 + i, 10, 1);
+        check("16 rooms fit on the map", rm.getMap().getRoomCount() == 16);
+        expectError("17th room rejected", rm::checkCanAddRoom, "The map is full (16 rooms maximum).");
+        expectError("addRoom also rejects the 17th room",
+                () -> rm.addRoom("Extra", 999, 10, 1), "The map is full");
+
+        RoomManager loader = new RoomManager(new Map());
+        loader.placeRoom(new Room("Kept", 5, 10, 1, 300, 200));
+        check("placeRoom keeps the saved position", loader.getMap().findRoom(5).getX() == 300);
+        expectError("placeRoom rejects a duplicate number",
+                () -> loader.placeRoom(new Room("Dup", 5, 10, 1, 0, 0)), "Room number 5 is already used");
+    }
+
+    // ====================================================================
+    static void testEditAndRemoveRoom() {
+        System.out.println("\n=== RoomManager (Edit Room / Remove Room) ===");
+        RoomManager rm = new RoomManager(new Map());
+        Room lab = rm.addRoom("Lab", 101, 50, 20);
+        rm.addRoom("Storage", 102, 100, 5);
+        lab.addItem(new Item("Chair", 15, ""));
+
+        rm.editRoom(lab, "New Lab", 101, 60, 30);
+        check("editRoom changes the details (keeping its own number is fine)",
+                lab.getName().equals("New Lab") && lab.getItemCapacity() == 60 && lab.getPersonCapacity() == 30);
+        rm.editRoom(lab, "New Lab", 110, 60, 30);
+        check("editRoom can change the number", lab.getNumber() == 110 && rm.getMap().findRoom(110) == lab);
+        expectError("editRoom to another room's number is rejected",
+                () -> rm.editRoom(lab, "New Lab", 102, 60, 30), "Room number 102 is already used by \"Storage\".");
+        expectError("editRoom below the stored units is rejected",
+                () -> rm.editRoom(lab, "New Lab", 110, 10, 30), "Item capacity cannot be less than the 15 units");
+        check("failed edits changed nothing", lab.getNumber() == 110 && lab.getItemCapacity() == 60);
+
+        rm.removeRoom(lab);
+        check("removeRoom removes the room and its items",
+                rm.getMap().getRoomCount() == 1 && rm.getMap().findRoom(110) == null);
+        check("a removed room's slot is reused", rm.addRoom("Again", 120, 10, 1).getX() == 15);
+    }
+
+    // ====================================================================
+    static void testMoveItem() {
+        System.out.println("\n=== RoomManager (Move Item) ===");
+        RoomManager rm = new RoomManager(new Map());
+        Room lab = rm.addRoom("Lab", 101, 50, 20);
+        Room office = rm.addRoom("Office", 104, 10, 5);
+        lab.addItem(new Item("Chair", 20, "rolling"));
+
+        rm.moveItem(lab, 0, office, 5);
+        check("partial move: source 20 -> 15, target 0 -> 5",
+                quantityOf(lab, "Chair") == 15 && quantityOf(office, "Chair") == 5);
+        check("moved item keeps its description", office.findItem("Chair").getDescription().equals("rolling"));
+
+        expectError("moving 0 units rejected", () -> rm.moveItem(lab, 0, office, 0), "Amount must be between 1 and 15.");
+        expectError("moving more than the source has rejected",
+                () -> rm.moveItem(lab, 0, office, 16), "Amount must be between 1 and 15.");
+        expectError("moving to the same room rejected",
+                () -> rm.moveItem(lab, 0, lab, 1), "Choose a different room");
+        expectError("moving more than the target can hold rejected",
+                () -> rm.moveItem(lab, 0, office, 6), "Not enough capacity in room 104 (5 units free, 6 needed).");
+        check("failed moves changed nothing", quantityOf(lab, "Chair") == 15 && quantityOf(office, "Chair") == 5);
+
+        Room big = rm.addRoom("Big", 105, 100, 5);
+        rm.moveItem(lab, 0, big, 15);
+        check("moving everything removes the item from the source",
+                lab.findItem("Chair") == null && quantityOf(big, "Chair") == 15);
+    }
+
+    // ====================================================================
+    static void testSupplyRequests() {
+        System.out.println("\n=== RoomManager (Supply Requests) ===");
+        RoomManager rm = new RoomManager(new Map());
+        Room lab = rm.addRoom("Lab", 101, 10, 5);
+        Room store = rm.addRoom("Store", 102, 100, 2);
+        store.addItem(new Item("Chair", 30, "Blue"));
+
+        SupplyRequest r1 = rm.submitRequest("alice", 101, " Chair ", 4, " for class ");
+        check("submitRequest creates request #1, PENDING",
+                r1.getId() == 1 && r1.getStatus() == RequestStatus.PENDING && r1.isPending());
+        check("request stores who, where, what and why", r1.getRequestedBy().equals("alice")
+                && r1.getRoomNumber() == 101 && r1.getItemName().equals("Chair")
+                && r1.getQuantity() == 4 && r1.getReason().equals("for class"));
+        check("map counts 1 pending request", rm.getMap().getPendingRequestCount() == 1);
+
+        expectError("blank item rejected", () -> rm.submitRequest("alice", 101, " ", 1, ""), "Item name cannot be empty.");
+        expectError("quantity 0 rejected", () -> rm.submitRequest("alice", 101, "Pen", 0, ""), "Quantity must be between 1");
+        expectError("unknown room rejected", () -> rm.submitRequest("alice", 999, "Pen", 1, ""), "Room 999 does not exist.");
+        expectError("reason over 200 characters rejected",
+                () -> rm.submitRequest("alice", 101, "Pen", 1, "x".repeat(201)), "Reason must be");
+        check("failed submits added nothing", rm.getMap().getRequests().size() == 1);
+
+        check("findSourceRooms offers the room with enough stock", rm.findSourceRooms(r1).equals(List.of(store)));
+        expectError("fulfilling from the requesting room rejected",
+                () -> rm.fulfillRequest(r1, lab), "Choose a different room");
+        rm.fulfillRequest(r1, store);
+        check("fulfillRequest moves the stock and marks FULFILLED", r1.getStatus() == RequestStatus.FULFILLED
+                && quantityOf(lab, "Chair") == 4 && quantityOf(store, "Chair") == 26);
+        expectError("fulfilling twice rejected", () -> rm.fulfillRequest(r1, store), "Request #1 is already fulfilled.");
+        expectError("denying a fulfilled request rejected", () -> rm.denyRequest(r1), "Request #1 is already fulfilled.");
+
+        SupplyRequest tooBig = rm.submitRequest("bob", 101, "Chair", 20, "");
+        expectError("fulfilling past the room's capacity rejected",
+                () -> rm.fulfillRequest(tooBig, store), "Not enough capacity in room 101");
+        check("failed fulfill changed nothing", tooBig.isPending()
+                && quantityOf(lab, "Chair") == 4 && quantityOf(store, "Chair") == 26);
+        SupplyRequest desk = rm.submitRequest("bob", 101, "Desk", 1, "");
+        check("no source rooms when nobody has the item", rm.findSourceRooms(desk).isEmpty());
+        expectError("fulfilling from a room without the item rejected",
+                () -> rm.fulfillRequest(desk, store), "Room 102 has no \"Desk\".");
+        Room small = rm.addRoom("Small", 103, 10, 1);
+        small.addItem(new Item("Desk", 1, ""));
+        SupplyRequest twoDesks = rm.submitRequest("bob", 101, "Desk", 2, "");
+        expectError("fulfilling from a room with too few rejected",
+                () -> rm.fulfillRequest(twoDesks, small), "Room 103 only has 1 \"Desk\" (2 requested).");
+
+        rm.denyRequest(tooBig);
+        check("denyRequest marks DENIED", tooBig.getStatus() == RequestStatus.DENIED);
+
+        rm.editRoom(lab, "Lab", 111, 10, 5);
+        check("requests follow a renumbered room", r1.getRoomNumber() == 111 && desk.getRoomNumber() == 111);
+        check("countPendingRequests counts the room's pending requests", rm.countPendingRequests(lab) == 2);
+        rm.removeRoom(lab);
+        check("removing a room denies its pending requests", desk.getStatus() == RequestStatus.DENIED
+                && twoDesks.getStatus() == RequestStatus.DENIED && r1.getStatus() == RequestStatus.FULFILLED);
+        check("request numbers keep counting up", rm.submitRequest("bob", 102, "Pen", 1, "").getId() == 5);
+
+        // a saved file can hold a pending request whose room no longer exists
+        SupplyRequest orphan = new SupplyRequest(50, "carol", 777, "Pen", 1, "", RequestStatus.PENDING);
+        rm.placeRequest(orphan);
+        expectError("a request for a missing room cannot be fulfilled",
+                () -> rm.findSourceRooms(orphan), "Room 777 no longer exists. Deny this request instead.");
+        expectError("a duplicate request number from a file is rejected",
+                () -> rm.placeRequest(new SupplyRequest(50, "x", 102, "Pen", 1, "", RequestStatus.PENDING)),
+                "Request #50 appears twice.");
+        check("next number continues after the highest (51)", rm.submitRequest("bob", 102, "Pen", 1, "").getId() == 51);
+    }
+
+    // ====================================================================
+    static void testUser() {
+        System.out.println("\n=== User / AccessLevel ===");
+        char[] password = "secret".toCharArray();
+        User admin = new User("sam", AccessLevel.ADMIN, password);
+        check("getters", admin.getUsername().equals("sam") && admin.getRole() == AccessLevel.ADMIN
+                && admin.getAccessLevel() == AccessLevel.ADMIN);
+        check("correct password matches", admin.passwordMatches("secret".toCharArray()));
+        check("wrong password does not match", !admin.passwordMatches("Secret".toCharArray()));
+        java.util.Arrays.fill(password, '\0');
+        check("User keeps its own copy of the password", admin.passwordMatches("secret".toCharArray()));
+        check("three access levels", AccessLevel.values().length == 3);
+    }
+
+    // ====================================================================
+    /** One complete workflow through several classes, as the GUI would do it. */
+    static void testIntegration() {
+        System.out.println("\n=== Integration: build a map, request, fulfill, edit, move ===");
+        RoomManager rm = new RoomManager(new Map());
+        Room storage = rm.addRoom("Main Storage", rm.nextRoomNumber(), 200, 2);
+        Room lab = rm.addRoom("Science Lab", rm.nextRoomNumber(), 40, 30);
+        storage.addItem(new Item("Beaker", 100, "Glass 500ml"));
+        storage.addItem(new Item("Microscope", 10, "Optical"));
+        check("step 1: two rooms with stock", rm.getMap().getRoomCount() == 2 && storage.getTotalQuantity() == 110);
+
+        SupplyRequest request = rm.submitRequest("student1", lab.getNumber(), "beaker", 25, "Chem lab");
+        rm.fulfillRequest(request, rm.findSourceRooms(request).get(0));
+        check("step 2: request fulfilled from storage",
+                quantityOf(lab, "Beaker") == 25 && quantityOf(storage, "Beaker") == 75
+                        && request.getStatus() == RequestStatus.FULFILLED);
+
+        rm.editRoom(lab, "Chemistry Lab", lab.getNumber(), 60, 30);
+        rm.moveItem(storage, storage.getItems().indexOf(storage.findItem("Microscope")), lab, 4);
+        check("step 3: edited lab and moved 4 microscopes", lab.getName().equals("Chemistry Lab")
+                && quantityOf(lab, "Microscope") == 4 && lab.getTotalQuantity() == 29
+                && storage.getTotalQuantity() == 81);
+
+        lab.reduceItem(lab.getItems().indexOf(lab.findItem("Beaker")), 5);
+        check("step 4: used 5 beakers", quantityOf(lab, "Beaker") == 20);
+        check("step 5: totals add up (no units lost or created)",
+                lab.getTotalQuantity() + storage.getTotalQuantity() == 110 - 5);
     }
 }
