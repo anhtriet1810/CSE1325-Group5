@@ -306,7 +306,7 @@ Tests were run in order from a fresh start of the program; later tests use data 
 | Team member            | Assigned responsibilities                    | Actual contributions |
 | ---------------------- | -------------------------------------------- | -------------------- |
 | Angel Ocegueda         | Requirements, documentation, README, submission | Requirements, UML diagram, README; merged the GUI into the backend as the `supplydistribution` package; comments and changelog (Nov 12) |
-| Anh Triet Phung        | UML diagram                                  | Created the repository; kept the UML diagram updated throughout the project |
+| Anh Triet Phung        | UML diagram                                  | Created the repository; created initial UML diagram design; kept the UML diagram updated throughout the project |
 | Sandesh Dhakal         | Debugging                                    | Fixed login errors and the blank map, renamed Export to Save Map, added the first test suites and sample maps (Nov 26) |
 | Nghia Phuoc Huu Nguyen | Backend; final integration and testing       | Built the original backend (Oct 11–17); integrated the GUI with the backend, reviewed the code, fixed validation in `Item` and `RoomManager`, updated the test suites, set up `.gitignore`; ran Round 2 tests and the automated suites; FR mapping, changelog and README (Nov 29) |
 | LaTarryn Atkins        | GUI development                              | GUI code, backend code |
