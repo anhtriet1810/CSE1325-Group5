@@ -303,44 +303,46 @@ Tests were run in order from a fresh start of the program; later tests use data 
 
 **TO FILL IN:** Ayaan Azmi's row.
 
-| Team member            | Assigned responsibilities                    | Actual contributions |
-| ---------------------- | -------------------------------------------- | -------------------- |
-| Angel Ocegueda         | Requirements, documentation, README, submission | Requirements, UML diagram, README; merged the GUI into the backend as the `supplydistribution` package; comments and changelog (Nov 12) |
-| Anh Triet Phung        | UML diagram                                  | Created the repository; kept the UML diagram updated throughout the project |
-| Sandesh Dhakal         | Debugging                                    | Fixed login errors and the blank map, renamed Export to Save Map, added the first test suites and sample maps (Nov 26) |
-| Nghia Phuoc Huu Nguyen | Backend; final integration and testing       | Built the original backend (Oct 11–17); integrated the GUI with the backend, reviewed the code, fixed validation in `Item` and `RoomManager`, updated the test suites, set up `.gitignore`; ran Round 2 tests and the automated suites; FR mapping, changelog and README (Nov 29) |
-| LaTarryn Atkins        | GUI development                              | GUI code, backend code |
-| Relish Karki           | Integration of components                    | First integration (Nov 17): `Main` launches the GUI, `ModelBridge`, `ItemManager.addItem` merge fix |
-| Ayaan Azmi             | **TO FILL IN**                               | **TO FILL IN** |
-| Ana Perez              | Testing and checklist                        | Ran the 15 GUI prototype tests and the backend transfer test (Round 1, Oct 27–28) |
+| Team member            | Assigned responsibilities                       | Actual contributions                                                                                                                                                                                                                                                              |
+| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Angel Ocegueda         | Requirements, documentation, README, submission | Requirements, UML diagram, README; merged the GUI into the backend as the `supplydistribution` package; comments and changelog (Nov 12)                                                                                                                                           |
+| Anh Triet Phung        | UML diagram                                     | Created the repository; created initial UML diagram design; kept the UML diagram updated throughout the project                                                                                                                                                                   |
+| Sandesh Dhakal         | Debugging                                       | Fixed login errors and the blank map, renamed Export to Save Map, added the first test suites and sample maps (Nov 26)                                                                                                                                                            |
+| Nghia Phuoc Huu Nguyen | Backend; final integration and testing          | Built the original backend (Oct 11–17); integrated the GUI with the backend, reviewed the code, fixed validation in `Item` and `RoomManager`, updated the test suites, set up `.gitignore`; ran Round 2 tests and the automated suites; FR mapping, changelog and README (Nov 29) |
+| LaTarryn Atkins        | GUI development                                 | GUI code, backend code                                                                                                                                                                                                                                                            |
+| Relish Karki           | Integration of components                       | First integration (Nov 17): `Main` launches the GUI, `ModelBridge`, `ItemManager.addItem` merge fix                                                                                                                                                                               |
+| Ayaan Azmi             | **TO FILL IN**                                  | **TO FILL IN**                                                                                                                                                                                                                                                                    |
+| Ana Perez              | Testing and checklist                           | Ran the 15 GUI prototype tests and the backend transfer test (Round 1, Oct 27–28)                                                                                                                                                                                                 |
 
 ### B. Implementation Progress
 
-| Stage / Date         | Work completed                                                                   | Decisions / integration                                               |
-| -------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Backend / Oct 11–17  | Backend model: `Item`, `Room`, `Map`, `RoomManager`, `AccessLevel`, `User`       | Followed the Part 1 UML                                               |
-| GUI / Oct 27         | GUI: login, map screen, saving                                                   | GUI built separately with its own `RoomView`                          |
-| Testing / Oct 27–28  | 15 GUI prototype tests and a separate backend transfer test; all passed          | GUI and backend tested separately; the integrated app needs retesting |
-| Merge / Nov 12       | GUI and backend merged into the `supplydistribution` package                     | Roles changed from strings to `AccessLevel`                           |
-| Integration / Nov 17 | `Main` launches the GUI; `ModelBridge` added                                     | GUI's `RoomView` kept as the source of truth                          |
-| Debugging / Nov 26   | Login and blank-map fixes, Save Map button, first test suites                    |                                                                       |
-| Integration / Nov 29 | GUI connected to the backend; supply requests; `AccountManager`; tests rewritten | One set of rules in the logic classes                                 |
-| Testing / Nov 29 –   | Round 2 testing of the final application, UML, README                            |                                                                       |
+| Stage / Date          | Work completed                                                                   | Decisions / integration                                               |
+| --------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Backend / Oct 11–17   | Backend model: `Item`, `Room`, `Map`, `RoomManager`, `AccessLevel`, `User`       | Followed the Part 1 UML                                               |
+| GUI / Oct 27          | GUI: login, map screen, saving                                                   | GUI built separately with its own `RoomView`                          |
+| Testing / Oct 27–28   | 15 GUI prototype tests and a separate backend transfer test; all passed          | GUI and backend tested separately; the integrated app needs retesting |
+| Merge / Nov 12        | GUI and backend merged into the `supplydistribution` package                     | Roles changed from strings to `AccessLevel`                           |
+| Integration / Nov 17  | `Main` launches the GUI; `ModelBridge` added                                     | GUI's `RoomView` kept as the source of truth                          |
+| Debugging / Nov 26    | Login and blank-map fixes, Save Map button, first test suites                    |                                                                       |
+| Integration / Nov 29  | GUI connected to the backend; supply requests; `AccountManager`; tests rewritten | One set of rules in the logic classes                                 |
+| Testing / Nov 29 - 30 | Round 2 testing of the final application, UML, README                            |                                                                       |
 
 ### C. Bugs and Technical Problems
 
 **TO FILL IN:** how each bug was found and what the team learned.
 
-| Issue ID / Problem                                                      | Cause                                                            | Solution / Verification                                                         |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| BUG-01: items not found in lists                                        | `equals(Item)` overload; `ArrayList` calls `equals(Object)`      | Overrode `equals(Object)` and `hashCode()`; TestAll                             |
-| BUG-02: invalid item input saved silently                               | Setters replaced bad values with defaults                        | Throw an exception and show the message; TC-17                                  |
-| BUG-03: deleting a missing item or renaming to a taken name was ignored | No checks in `ItemManager`                                       | Added checks with messages; TestAll                                             |
-| BUG-04: GUI did not use the backend                                     | GUI had its own `RoomView` and rules; `ModelBridge` never called | GUI now calls `RoomManager`/`Room`; removed `RoomView`, `ModelBridge`; TC-08–24 |
-| BUG-05: Request Supplies only showed a message                          | Feature not implemented                                          | Added `SupplyRequest`, saved with the map; TC-27–33                             |
-| BUG-06: tests did not compile; fixed `/tmp` path                        | Tests used old classes                                           | Rewrote tests; temporary folder; TC-40                                          |
-| BUG-07: `.class` files committed to git                                 | Builds without `-d`                                              | Removed; added `.gitignore`; clean build                                        |
-| BUG-08: login errors and blank map                                      | **TO FILL IN** (Sandesh)                                         | Fixed Nov 26; TC-05–08                                                          |
+| Issue ID / Problem                                                      | Cause                                                            | Solution / Verification                                                          |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| BUG-01: items not found in lists                                        | `equals(Item)` overload; `ArrayList` calls `equals(Object)`      | Overrode `equals(Object)` and `hashCode()`; TestAll                              |
+| BUG-02: invalid item input saved silently                               | Setters replaced bad values with defaults                        | Throw an exception and show the message; TC-17                                   |
+| BUG-03: deleting a missing item or renaming to a taken name was ignored | No checks in `ItemManager`                                       | Added checks with messages; TestAll                                              |
+| BUG-04: GUI did not use the backend                                     | GUI had its own `RoomView` and rules; `ModelBridge` never called | GUI now calls `RoomManager`/`Room`; removed `RoomView`, `ModelBridge`; TC-08–24  |
+| BUG-05: Request Supplies only showed a message                          | Feature not implemented                                          | Added `SupplyRequest`, saved with the map; TC-27–33                              |
+| BUG-06: tests did not compile; fixed `/tmp` path                        | Tests used old classes                                           | Rewrote tests; temporary folder; TC-40                                           |
+| BUG-07: `.class` files committed to git                                 | Builds without `-d`                                              | Removed; added `.gitignore`; clean build                                         |
+| BUG-08: login errors and blank map                                      | **TO FILL IN** (Sandesh)                                         | Fixed Nov 26; TC-05–08                                                           |
+| BUG-09: zero-quantity items crashed Edit Item and Move Item             | Spinner bounds rejected zero and produced an invalid move range  | Edit opens with zero preserved for correction; Move reports no units to move     |
+| BUG-10: window close skipped the unsaved-changes warning                | `EXIT_ON_CLOSE` bypassed the map's close handler                 | Window close uses the existing save/autosave/cancel prompt; build and tests pass |
 
 ### D. Design Changes from Part 1
 
