@@ -1,7 +1,6 @@
 package supplydistribution;
 
 import javax.swing.*;
-//import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -22,8 +21,6 @@ import java.util.List;
  */
 public class MapGUI extends JPanel {
     private static final long serialVersionUID = 1L;
-    // unused due to AccessLevel.java
-    // private static final String ROLE_STUDENT = "Student";
     private static final Color SELECTED_FILL = new Color(168, 215, 178);
     private static final Color SELECTED_BORDER = new Color(40, 110, 60);
 
@@ -96,8 +93,6 @@ public class MapGUI extends JPanel {
                 if (!loadMapFromChooser())
                     this.onClose.run();
             });
-        } else {
-            // Start with a blank map — no default room.
         }
         refreshAll();
     }
@@ -297,11 +292,8 @@ public class MapGUI extends JPanel {
         changed();
     }
 
-    /**
-     * Shows the room form until the input is accepted by the action (true) or the
-     * user cancels (false).
-     */
-    private boolean promptRoom(String title, String confirmLabel, Room existing, RoomAction action) {
+    /** Shows the room form until the action accepts the input or the user cancels. */
+    private void promptRoom(String title, String confirmLabel, Room existing, RoomAction action) {
         JTextField name = new JTextField(existing == null ? "" : existing.getName());
         JSpinner number = new JSpinner(new SpinnerNumberModel(
                 existing == null ? roomManager.nextRoomNumber() : existing.getNumber(), 0, Room.MAX_NUMBER, 1));
@@ -324,10 +316,10 @@ public class MapGUI extends JPanel {
             int choice = JOptionPane.showOptionDialog(this, form, title, JOptionPane.DEFAULT_OPTION,
                     JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
             if (choice != 0)
-                return false;
+                return;
             try {
                 action.apply(name.getText(), spinnerValue(number), spinnerValue(itemCap), spinnerValue(personCap));
-                return true;
+                return;
             } catch (IllegalArgumentException ex) {
                 error(ex.getMessage());
             }
@@ -376,6 +368,10 @@ public class MapGUI extends JPanel {
         if (source == null || index < 0)
             return;
         Item item = source.getItems().get(index);
+        if (item.getQuantity() < 1) {
+            error("Cannot move an item with no available quantity.");
+            return;
+        }
 
         List<Room> targets = new ArrayList<>(roomManager.getMap().getRooms());
         targets.remove(source);
@@ -414,14 +410,12 @@ public class MapGUI extends JPanel {
         }
     }
 
-    /**
-     * Shows the item form until the action accepts it (true) or the user cancels
-     * (false).
-     */
-    private boolean promptItem(String title, String confirmLabel, Item existing, ItemAction action) {
+    /** Shows the item form until the action accepts the input or the user cancels. */
+    private void promptItem(String title, String confirmLabel, Item existing, ItemAction action) {
         JTextField name = new JTextField(existing == null ? "" : existing.getName());
+        int minimumQuantity = existing != null && existing.getQuantity() == 0 ? 0 : 1;
         JSpinner quantity = new JSpinner(new SpinnerNumberModel(
-                existing == null ? 1 : existing.getQuantity(), 1, Item.MAX_QUANTITY, 1));
+                existing == null ? 1 : existing.getQuantity(), minimumQuantity, Item.MAX_QUANTITY, 1));
         JTextField description = new JTextField(existing == null ? "" : existing.getDescription());
         JPanel form = new JPanel(new GridLayout(3, 2, 8, 8));
         form.add(new JLabel("Item Name:"));
@@ -436,10 +430,10 @@ public class MapGUI extends JPanel {
             int choice = JOptionPane.showOptionDialog(this, form, title, JOptionPane.DEFAULT_OPTION,
                     JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
             if (choice != 0)
-                return false;
+                return;
             try {
                 action.apply(new Item(name.getText(), spinnerValue(quantity), description.getText()));
-                return true;
+                return;
             } catch (IllegalArgumentException ex) {
                 error(ex.getMessage());
             }
@@ -636,7 +630,7 @@ public class MapGUI extends JPanel {
      * 
      * @return true if it is safe to leave the current map
      */
-    private boolean resolveUnsavedChanges() {
+    boolean resolveUnsavedChanges() {
         if (!dirty)
             return true;
         Object[] options = { "Save Map", "Don't Save", "Cancel" };

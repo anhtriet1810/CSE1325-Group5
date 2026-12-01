@@ -45,10 +45,10 @@ public class Item {
     }
 
     // sets the quantity of the item.
-    // throws IllegalArgumentException if the quantity is negative or above MAX_QUANTITY
+    // throws IllegalArgumentException if the quantity is not positive or above MAX_QUANTITY
     public void setQuantity(int quantity) {
-        if (quantity < 0) {
-            throw new IllegalArgumentException("Quantity cannot be negative.");
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity cannot be negative or zero.");
         } else if (quantity > MAX_QUANTITY) {
             throw new IllegalArgumentException(String.format("Quantity cannot exceed %s.", MAX_QUANTITY));
         } else {

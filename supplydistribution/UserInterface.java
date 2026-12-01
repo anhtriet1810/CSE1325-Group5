@@ -2,6 +2,8 @@ package supplydistribution;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Arrays;
 
 /// frontend file
@@ -32,7 +34,7 @@ public class UserInterface extends JFrame {
     private final JPanel screens = new JPanel(cards);
     private final AccountManager accountManager = new AccountManager();
     private User currentUser; // null when nobody is logged in
-    private JPanel activeMap; // null when no map is open
+    private MapGUI activeMap; // null when no map is open
 
     // ---- login screen widgets ---------------------------------------------
     private JComboBox<AccessLevel> accountType;
@@ -47,7 +49,15 @@ public class UserInterface extends JFrame {
 
     public UserInterface() {
         super("Room Supply Distribution System");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if (activeMap != null && !activeMap.resolveUnsavedChanges())
+                    return;
+                dispose();
+            }
+        });
         screens.add(buildLoginScreen(), CARD_LOGIN);
         screens.add(buildMainMenu(), CARD_MENU);
         setContentPane(screens);

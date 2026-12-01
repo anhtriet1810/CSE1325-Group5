@@ -77,13 +77,15 @@ public class TestAll {
                 new Item("Pen", 1, "   ").getDescription().equals("No description"));
         check("null description becomes \"No description\"",
                 new Item("Pen", 1, null).getDescription().equals("No description"));
-        check("quantity 0 is allowed", new Item("Pen", 0, "").getQuantity() == 0);
 
         expectError("null name rejected", () -> new Item(null, 5, "d"), "Name cannot be null or empty.");
         expectError("blank name rejected", () -> new Item("   ", 5, "d"), "Name cannot be null or empty.");
         expectError("name over 60 characters rejected",
                 () -> new Item("A".repeat(61), 5, "d"), "Item name must be 60 characters or less.");
-        expectError("negative quantity rejected", () -> new Item("Table", -5, "d"), "Quantity cannot be negative.");
+        expectError("zero quantity rejected", () -> new Item("Table", 0, "d"),
+                "Quantity cannot be negative or zero.");
+        expectError("negative quantity rejected", () -> new Item("Table", -5, "d"),
+                "Quantity cannot be negative or zero.");
         expectError("quantity over MAX_QUANTITY rejected",
                 () -> new Item("Table", Item.MAX_QUANTITY + 1, "d"), "Quantity cannot exceed 1000000.");
         expectError("description over 200 characters rejected",
