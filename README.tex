@@ -291,7 +291,7 @@ TC-40 / Automated & Run \texttt{TestAll} and \texttt{TestFileIO} & 139 and 38 pa
 
 \textbf{Retests of corrected bugs:} BUG-01 $\rightarrow$ TestAll Item; BUG-02 $\rightarrow$ TC-17; BUG-03 $\rightarrow$ TestAll ItemManager; BUG-04 $\rightarrow$ TC-08--24; BUG-05 $\rightarrow$ TC-27--33; BUG-06, BUG-07 $\rightarrow$ TC-40; BUG-08 $\rightarrow$ TC-05--08; BUG-09 $\rightarrow$ TestAll Item (quantity 0 rejected) and loading a map file with quantity 0 (rejected: ``Line 3: Quantity cannot be negative or zero.''); BUG-10 $\rightarrow$ closing the window with unsaved changes (prompt appears; Cancel keeps the window open).
 
-\textbf{Round 2 summary:} all 40 tests PASS --- TC-01 -- TC-22 by Nghia Nguyen Phuoc Huu (Nov 29), TC-23 -- TC-39 by Ana Perez (Nov 30), TC-40 automated (177 of 177 checks). No failures and no unresolved issues.
+\textbf{Round 2 summary:} all 40 tests PASS --- TC-01 -- TC-22 by Nghia Nguyen Phuoc Huu (Nov 29), TC-23 -- TC-39 by Ana Perez (Nov 30), TC-40 automated (177 of 177 checks). No test failures were reported.
 
 \section{Known Limitations and Unresolved Issues}
 \begin{itemize}
@@ -326,7 +326,7 @@ TC-40 / Automated & Run \texttt{TestAll} and \texttt{TestFileIO} & 139 and 38 pa
 \endfoot
 Angel Ocegueda & Requirements, documentation, README, submission & Requirements, UML diagram, README; merged the GUI into the backend as the \texttt{supplydistribution} package; comments and changelog (Nov 12) \\
 Anh Triet Phung & UML diagram & Created the repository; created initial UML diagram design; kept the UML diagram updated throughout the project \\
-Sandesh Dhakal & Debugging & Fixed login errors and the blank map, renamed Export to Save Map, added the first test suites and sample maps (Nov 26) \\
+Sandesh Dhakal & Debugging & Fixed login errors and the blank map, renamed Export to Save Map, added the first test suites and sample maps; GUI code review identified 4 bugs by static analysis and fixed 3; added a Request Supplies menu stub (Nov 26) \\
 Nghia Phuoc Huu Nguyen & Backend; final integration and testing & Built the original backend (Oct 11--17); integrated the GUI with the backend, reviewed the code, fixed validation in \texttt{Item} and \texttt{RoomManager}, updated the test suites, set up \texttt{.gitignore}; ran Round 2 tests and the automated suites; FR mapping, changelog and README (Nov 29) \\
 LaTarryn Atkins & GUI development & GUI code, backend code \\
 Relish Karki & Integration of components & First integration (Nov 17): \texttt{Main} launches the GUI, \texttt{ModelBridge}, \texttt{ItemManager.addItem} merge fix \\
@@ -349,7 +349,7 @@ GUI / Oct 27 & GUI: login, map screen, saving & GUI built separately with its ow
 Testing / Oct 27--28 & 15 GUI prototype tests and a separate backend transfer test; all passed & GUI and backend tested separately; the integrated app needs retesting \\
 Merge / Nov 12 & GUI and backend merged into the \texttt{supplydistribution} package & Roles changed from strings to \texttt{AccessLevel} \\
 Integration / Nov 17 & \texttt{Main} launches the GUI; \texttt{ModelBridge} added & GUI's \texttt{RoomView} kept as the source of truth \\
-Debugging / Nov 26 & Login and blank-map fixes, Save Map button, first test suites &  \\
+Debugging / Nov 26 & Fixed login errors and the blank map; renamed Export to Save Map; added the first test suites, sample maps, and a Request Supplies menu stub; GUI review identified 4 bugs and fixed 3 & Static-analysis fixes in \texttt{UserInterface.java} and \texttt{MapGUI.java}; the full request feature followed on Nov 29 \\
 Integration / Nov 29 & GUI connected to the backend; supply requests; \texttt{AccountManager}; tests rewritten & One set of rules in the logic classes \\
 Testing / Nov 29 - 30 & Round 2 testing of the final application, UML, README &  \\
 \end{longtable}
@@ -371,7 +371,7 @@ BUG-04: GUI did not use the backend & GUI had its own \texttt{RoomView} and rule
 BUG-05: Request Supplies only showed a message & Feature not implemented & Added \texttt{SupplyRequest}, saved with the map; TC-27--33 \\
 BUG-06: tests did not compile; fixed \texttt{/tmp} path & Tests used old classes & Rewrote tests; temporary folder; TC-40 \\
 BUG-07: \texttt{.class} files committed to git & Builds without \texttt{-d} & Removed; added \texttt{.gitignore}; clean build \\
-BUG-08: login errors and blank map & \textbf{TO FILL IN} (Sandesh) & Fixed Nov 26; TC-05--08 \\
+BUG-08: login errors and blank map & Login used the same error for missing accounts and bad credentials; new maps had a default Storage room & Login errors are distinct and new maps start blank; fixed Nov 26; TC-05--08 \\
 BUG-09: an item with quantity 0 (from a map file) crashed Edit Item and Move Item & \texttt{Item} allowed quantity 0, but the GUI quantity fields start at 1 & \texttt{Item} now rejects quantity 0, so such a file is rejected with its line number; TestAll \\
 BUG-10: window close skipped the unsaved-changes warning & \texttt{EXIT\_ON\_CLOSE} bypassed the map's close handler & Window close uses the existing save/autosave/cancel prompt; build and tests pass \\
 \end{longtable}
